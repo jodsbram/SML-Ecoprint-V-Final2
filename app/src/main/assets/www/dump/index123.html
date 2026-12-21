@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SML Ecoprint - 4 Pertemuan</title>
+<style>
+:root{
+  --primary:#4CAF50;
+  --primary-dark:#2E7D32;
+  --primary-light:#C8E6C9;
+  --accent-blue:#2196F3;
+  --accent-orange:#FF9800;
+  --accent-yellow:#FFC928;
+  --navy:#0D47A1;
+  --bg:#F7FBF7;
+  --card:#FFFFFF;
+  --text:#263238;
+  --muted:#607D8B;
+  --border:#DFE8E1;
+  --radius:16px;
+  --shadow:0 4px 14px rgba(0,0,0,.07);
+  --header-h:60px;
+  --nav-h:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Roboto,Arial,sans-serif}
+body{min-height:100vh;background:#e8ecef;display:flex;justify-content:center;align-items:center;color:var(--text)}
+#app{width:100%;max-width:430px;height:100vh;max-height:920px;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 10px 35px rgba(0,0,0,.13)}
+@media(min-width:480px){#app{height:92vh;border-radius:24px}}
+header{height:var(--header-h);background:linear-gradient(135deg,var(--primary-dark),var(--primary));color:#fff;display:none;align-items:center;padding:0 12px;gap:8px;flex-shrink:0;z-index:10}
+.header-btn{width:42px;height:42px;border:none;background:rgba(255,255,255,.12);color:#fff;border-radius:50%;font-size:20px;cursor:pointer}
+.header-title{flex:1;text-align:center;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-progress{width:52px;text-align:right;font-size:12px;font-weight:800}
+#progress-wrap{height:5px;background:#dff1e1;display:none;flex-shrink:0}
+#progress{height:100%;background:linear-gradient(90deg,var(--accent-yellow),var(--accent-orange));width:0;transition:.25s}
+main{flex:1;overflow-y:auto;background:linear-gradient(180deg,#fbfefb,#f4faf4);position:relative}
+.screen{display:none;padding:18px;min-height:100%;animation:fade .25s ease}
+.screen.active{display:block}
+#screen-splash.active{display:flex}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+nav{height:var(--nav-h);background:#fff;border-top:1px solid var(--border);display:none;align-items:center;justify-content:space-around;flex-shrink:0;z-index:10}
+.nav-item{font-size:11px;color:var(--muted);font-weight:600;text-align:center;cursor:pointer;padding:5px 14px}.nav-item .emoji{display:block;font-size:23px;margin-bottom:2px}.nav-item.active{color:var(--primary-dark)}
+h1{font-size:23px;color:var(--primary-dark);line-height:1.25;margin-bottom:8px}h2{font-size:17px;margin-bottom:10px}h3{font-size:15px}p{font-size:14px;line-height:1.5;color:var(--muted);margin-bottom:12px}.text-center{text-align:center}.small{font-size:12px}.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);margin-bottom:14px}.card-soft{background:#F1F8E9}.card-blue{background:#E3F2FD;border-color:#BBDEFB}.card-yellow{background:#FFF8E1;border-color:#FFE082}.card-purple{background:#F3E5F5;border-color:#E1BEE7}
+.hero-emoji{font-size:72px;line-height:1;margin:12px 0}.emoji-box{font-size:34px;width:58px;height:58px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:#F1F8E9;flex-shrink:0}.row{display:flex;gap:12px;align-items:center}.between{display:flex;justify-content:space-between;align-items:center}.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stack{display:flex;flex-direction:column;gap:10px}
+.btn{width:100%;border:none;border-radius:12px;padding:13px 15px;min-height:48px;font-size:15px;font-weight:800;background:var(--primary);color:#fff;cursor:pointer;margin-top:14px}.btn:active{transform:scale(.99)}.btn-blue{background:var(--navy)}.btn-yellow{background:var(--accent-yellow);color:#17365D}.btn-outline{background:#fff;border:2px solid var(--primary);color:var(--primary-dark)}.btn-row{display:flex;gap:10px;margin-top:14px}.btn-row .btn{margin-top:0}.btn[disabled]{background:#cfd8dc;color:#78909c;cursor:not-allowed}
+input[type=text],textarea,select{width:100%;border:1px solid #cfd8dc;background:#fff;border-radius:10px;padding:11px;font-size:14px;color:var(--text);outline:none}textarea{min-height:86px;resize:vertical}input:focus,textarea:focus,select:focus{border-color:var(--primary)}label{font-size:13px;font-weight:700;color:var(--text);display:block;margin-bottom:6px}.form-group{margin-bottom:13px}
+.check-item,.option{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--border);border-radius:11px;padding:11px;margin-bottom:8px;cursor:pointer}.check-item input,.option input{margin-top:2px;width:18px;height:18px;accent-color:var(--primary)}.option.correct{border-color:#43A047;background:#E8F5E9}.option.wrong{border-color:#E53935;background:#FFEBEE}
+.feedback{display:none;border-radius:11px;padding:11px;margin-top:10px;font-size:13px;line-height:1.45}.feedback.show{display:block}.feedback.ok{background:#E8F5E9;color:#1B5E20}.feedback.bad{background:#FFF3E0;color:#E65100}
+.profile-card{background:linear-gradient(135deg,var(--primary-light),#fff);border-left:4px solid var(--primary);padding:15px;margin-bottom:18px;display:flex;align-items:center}.profile-avatar{width:50px;height:50px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:25px;margin-right:14px;box-shadow:0 2px 6px rgba(0,0,0,.08)}.menu-card,.project-card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:15px;box-shadow:var(--shadow);cursor:pointer}.project-card{display:flex;align-items:center;gap:14px;margin-bottom:12px}.project-card.locked{opacity:.55;filter:grayscale(1);cursor:not-allowed}.project-icon{width:52px;height:52px;border-radius:14px;background:#E8F5E9;display:flex;align-items:center;justify-content:center;font-size:27px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:20px;background:#E8F5E9;color:var(--primary-dark);font-size:11px;font-weight:800}.section-label{font-size:12px;font-weight:800;color:var(--muted);letter-spacing:.4px;text-transform:uppercase;margin:10px 0 8px}
+.video-card{background:#000;border-radius:14px;overflow:hidden;box-shadow:var(--shadow);margin:12px 0 14px}.video-card video{width:100%;display:block;max-height:260px;background:#000}.video-note{background:#E3F2FD;border:1px solid #BBDEFB;padding:11px;border-radius:11px;font-size:13px;line-height:1.45;color:#17466D}
+.hotspot{display:flex;align-items:center;gap:10px;padding:11px;border-radius:12px;border:1px solid var(--border);background:#fff;margin-bottom:8px}.hotspot .emoji{font-size:30px}.hotspot button{margin-left:auto;border:none;background:var(--accent-yellow);border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer}
+.classify-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.classify-card{border:1px solid var(--border);background:#fff;border-radius:12px;padding:10px;text-align:center}.classify-card .emoji{font-size:32px;margin-bottom:5px}.classify-card select{font-size:12px;padding:8px}
+.particle-box{height:150px;border-radius:16px;border:2px solid #B3E5FC;background:linear-gradient(#E3F2FD,#fff);position:relative;overflow:hidden;margin:12px 0}.particle{position:absolute;width:18px;height:18px;border-radius:50%;background:#42A5F5;border:2px solid #1976D2;transition:.3s}.particle.small{width:14px;height:14px}.particle.vibrate{animation:vibrate .55s infinite alternate}.particle.float{animation:float 2.4s infinite ease-in-out}.particle.fast{animation:float 1.1s infinite ease-in-out}@keyframes vibrate{from{transform:translate(-2px,-1px)}to{transform:translate(2px,1px)}}@keyframes float{0%{transform:translate(0,0)}25%{transform:translate(14px,-10px)}50%{transform:translate(-8px,8px)}75%{transform:translate(8px,13px)}100%{transform:translate(0,0)}}
+.state-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.state-mini{border-radius:12px;padding:10px;text-align:center;font-size:12px;font-weight:800}.solid{background:#E3F2FD}.liquid{background:#E0F2F1}.gas{background:#F3E5F5}
+.range-wrap{background:#fff;border:1px solid var(--border);padding:12px;border-radius:12px}.range-wrap input{width:100%}.legend{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.diffusion-tank{height:210px;border:3px solid #90CAF9;border-top-width:1px;border-radius:8px 8px 20px 20px;background:linear-gradient(180deg,#E3F2FD 5%,#BBDEFB 100%);position:relative;overflow:hidden;margin:12px auto;max-width:230px}.drop{position:absolute;width:12px;height:12px;border-radius:50%;background:#8E24AA;opacity:.9;left:50%;top:28px;transform:translateX(-50%)}.diffusion-tank.running .drop{animation:spread 4s forwards}@keyframes spread{0%{left:50%;top:28px;box-shadow:0 0 0 rgba(142,36,170,0)}100%{left:48%;top:95px;box-shadow:-70px 40px 0 rgba(142,36,170,.6),65px 46px 0 rgba(142,36,170,.55),-55px -4px 0 rgba(142,36,170,.45),45px 10px 0 rgba(142,36,170,.48),-25px 70px 0 rgba(142,36,170,.4),25px 85px 0 rgba(142,36,170,.42),0 50px 0 rgba(142,36,170,.45)}}
+.concept-map{display:grid;grid-template-columns:1fr 1fr;gap:9px}.concept-node{border-radius:13px;padding:13px;text-align:center;font-size:12px;font-weight:800}.node1{background:#E3F2FD}.node2{background:#E8F5E9}.node3{background:#F3E5F5}.node4{background:#FFF3E0}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.role-card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:10px;text-align:center;font-size:12px}.role-card .emoji{font-size:27px;display:block;margin-bottom:4px}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.62);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}.overlay.show{display:flex}.popup{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:340px;box-shadow:0 10px 35px rgba(0,0,0,.25)}
+#toast{position:absolute;left:50%;bottom:82px;transform:translateX(-50%);background:rgba(0,0,0,.84);color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:500;white-space:nowrap}
+#screen-splash{background:linear-gradient(155deg,var(--primary-dark),var(--primary));color:#fff;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px}#screen-splash h1{color:#fff;font-size:42px;margin:0}#screen-splash p{color:rgba(255,255,255,.85)}
+
+    .design-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+    .design-cell{height:62px;border:2px dashed #d8e6da;border-radius:12px;background:#fffaf0;font-size:30px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+    .design-cell:active{transform:scale(.97)}
+    .number-box{width:34px;height:34px;border-radius:50%;background:var(--accent-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
+    .status-line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eee}
+    .status-line:last-child{border-bottom:none}
+
+
+/* Pertemuan 4 */
+.photo-upload{border:2px dashed #90CAF9;background:#F7FBFF;border-radius:14px;padding:14px;text-align:center}.photo-upload input{display:none}.photo-upload label{display:block;cursor:pointer;color:var(--navy);font-weight:800}.photo-preview{width:100%;max-height:230px;object-fit:cover;border-radius:12px;margin-top:10px;display:none}.rating-row{display:flex;gap:7px;justify-content:space-between;margin:10px 0}.rating-row label{flex:1;margin:0}.rating-row input{display:none}.rating-chip{display:flex;align-items:center;justify-content:center;height:42px;border:2px solid #d9e5dc;border-radius:12px;background:#fff;font-weight:900;color:var(--navy);cursor:pointer}.rating-row input:checked+.rating-chip{background:#E8F5E9;border-color:var(--primary);color:var(--primary-dark)}.science-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:12px 0}.science-flow .step{background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center;min-width:86px;font-size:12px;font-weight:800}.science-flow .arrow{font-size:22px;color:var(--accent-orange)}.tote-preview{border:2px solid #D7CCC8;background:#FFFDF7;border-radius:18px;padding:18px;text-align:center;min-height:150px;display:flex;align-items:center;justify-content:center;flex-direction:column}.tote-preview .bag{font-size:72px;line-height:1}.rubric-sample{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0}.rubric-box{border:1px solid var(--border);border-radius:10px;padding:8px 4px;text-align:center;font-size:11px;background:#fff}.rubric-box .leaf{font-size:26px;display:block;margin-bottom:3px}.meeting4-badge{background:#E8F5E9;color:var(--primary-dark);border-radius:20px;padding:6px 10px;font-size:11px;font-weight:800;display:inline-block;margin-bottom:8px}.safety-item{display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--border);border-radius:11px;background:#fff;margin-bottom:8px}.safety-item input{width:18px;height:18px;accent-color:var(--primary);margin-top:2px}
+
+
+/* ===== REVISI VISUAL & INTERAKSI 2026-09-29 ===== */
+/* Partikel dibuat lebih mengilap dan mudah dibedakan */
+.particle{
+  background:radial-gradient(circle at 32% 28%,#d9f2ff 0 12%,#6ec1ff 24%,#2196f3 58%,#0d47a1 100%);
+  border:1px solid rgba(13,71,161,.72);
+  box-shadow:inset -3px -4px 5px rgba(8,52,116,.26),inset 3px 3px 4px rgba(255,255,255,.74),0 2px 4px rgba(13,71,161,.24);
+  transition:none;
+}
+.particle.gas-free{animation:none!important;will-change:left,top}
+
+/* Model partikel pada Screen 13 */
+.model-match-card{padding:12px;margin-bottom:10px}
+.model-match-layout{display:grid;grid-template-columns:128px 1fr;gap:12px;align-items:center}
+.model-preview-panel{position:relative;background:linear-gradient(145deg,#eef9ff,#d9f1ff);border:2px solid #9ed7f7;border-radius:18px;min-height:122px;padding:8px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 18px rgba(33,150,243,.10)}
+.model-letter{position:absolute;left:8px;top:6px;width:27px;height:27px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:#0D47A1;font-size:13px;font-weight:900;box-shadow:0 2px 6px rgba(13,71,161,.15);z-index:3}
+.model-diagram{position:relative;width:112px;height:100px}
+.model-dot{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 31% 27%,#dff5ff 0 14%,#72c6ff 28%,#218cf0 58%,#0d47a1 100%);border:1px solid rgba(13,71,161,.55);box-shadow:inset -3px -3px 4px rgba(4,45,112,.25),inset 3px 3px 4px rgba(255,255,255,.72),0 2px 3px rgba(13,71,161,.22)}
+.model-diagram.gas-model .model-dot{animation:modelGasFloat 2.4s ease-in-out infinite alternate;animation-delay:var(--delay,0s)}
+@keyframes modelGasFloat{from{transform:translate(0,0)}to{transform:translate(var(--gx,4px),var(--gy,-5px))}}
+.model-answer select{margin-bottom:7px;font-weight:800;color:var(--navy)}
+.model-answer p{margin:0;color:var(--text);line-height:1.35}
+@media(max-width:360px){.model-match-layout{grid-template-columns:110px 1fr;gap:8px}.model-preview-panel{min-height:112px}.model-diagram{transform:scale(.9)}}
+
+/* Screen 23: soal berbasis satu gambar penuh */
+#screen-23.active{display:flex;flex-direction:column;height:100%;min-height:100%;padding:10px 14px 14px}
+.full-question-frame{flex:1;min-height:0;position:relative;border-radius:16px;overflow:hidden;background:linear-gradient(145deg,#eef9ff,#fff);border:2px dashed #90CAF9;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+.full-question-frame img{width:100%;height:100%;display:block;object-fit:contain;background:#fff}
+.full-question-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--navy);background:linear-gradient(145deg,#eef9ff,#fff);font-weight:800;line-height:1.5}
+.full-question-placeholder .placeholder-icon{font-size:54px;margin-bottom:10px}
+#screen-23 .btn{flex:0 0 auto;margin-top:10px}
+
+/* Screen 61: tabel jadwal proyek seperti referensi */
+.schedule-card{padding:0!important;overflow:hidden;border:1px solid #8edcf8;background:#fff}
+.project-schedule{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;color:#17365D}
+.project-schedule th{background:linear-gradient(180deg,#16b984,#079a70);color:#fff;border:1px solid rgba(255,255,255,.55);padding:8px 4px;text-align:center;font-size:11px;line-height:1.15;font-weight:900}
+.project-schedule td{border:1px solid #9edff5;padding:6px 5px;vertical-align:middle;background:#fafdff;line-height:1.2}
+.project-schedule tbody tr:nth-child(even):not(.production-row) td{background:#f4fbff}
+.project-schedule th:nth-child(1),.project-schedule td:nth-child(1){width:34px;text-align:center;font-size:15px;font-weight:900;color:#0D47A1}
+.project-schedule th:nth-child(2),.project-schedule td:nth-child(2){width:37%}
+.project-schedule th:nth-child(3),.project-schedule td:nth-child(3){width:28%}
+.project-schedule th:nth-child(4),.project-schedule td:nth-child(4){width:auto}
+.project-schedule td:nth-child(2){font-weight:800;color:#17365D}
+.project-schedule input[type="date"],.project-schedule input[type="text"]{width:100%;min-width:0;border:1px solid #b7ddea;border-radius:7px;background:#fff;padding:7px 4px;font-size:10px;color:#17365D;outline:none}
+.project-schedule input[type="date"]:focus,.project-schedule input[type="text"]:focus{border-color:#2196F3;box-shadow:0 0 0 2px rgba(33,150,243,.12)}
+.project-schedule .production-row td{background:#fff0ec;border-color:#ffc8bd}
+.project-schedule .production-row td:nth-child(2){color:#7c2131}
+.project-schedule .production-tag{display:inline-block;margin-top:3px;font-size:9px;font-weight:900;color:#e53935}
+@media(max-width:370px){.project-schedule{font-size:9.5px}.project-schedule th{font-size:9.5px;padding:7px 2px}.project-schedule td{padding:5px 3px}.project-schedule input[type="date"],.project-schedule input[type="text"]{font-size:9px;padding:6px 2px}.project-schedule th:nth-child(1),.project-schedule td:nth-child(1){width:28px}.project-schedule th:nth-child(2),.project-schedule td:nth-child(2){width:35%}.project-schedule th:nth-child(3),.project-schedule td:nth-child(3){width:29%}}
+
+/* =========================================================
+   INTERAKSI VISUAL — BREATHING + KILATAN ELEGAN
+   Dibuat lebih jelas agar tombol/kartu langsung terbaca clickable.
+   ========================================================= */
+:is(
+  .btn:not([disabled]),
+  .header-btn,
+  .nav-item,
+  .project-card:not(.locked),
+  .profile-card[onclick],
+  .menu-card[onclick],
+  .hotspot button,
+  .design-cell,
+  .role-card,
+  .check-item,
+  .option,
+  .rating-chip,
+  .safety-item,
+  .photo-upload label
+){
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  transform-origin:center center;
+  animation:clickableBreath 2.35s ease-in-out infinite !important;
+  will-change:transform,box-shadow,filter;
+}
+
+/* kilatan cahaya bergerak dari kiri ke kanan */
+:is(
+  .btn:not([disabled]),
+  .header-btn,
+  .nav-item,
+  .project-card:not(.locked),
+  .profile-card[onclick],
+  .menu-card[onclick],
+  .hotspot button,
+  .design-cell,
+  .role-card,
+  .check-item,
+  .option,
+  .rating-chip,
+  .safety-item,
+  .photo-upload label
+)::after{
+  content:"";
+  position:absolute;
+  z-index:20;
+  pointer-events:none;
+  top:-70%;
+  left:-65%;
+  width:38%;
+  height:240%;
+  opacity:0;
+  transform:rotate(18deg);
+  background:linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255,255,255,.10) 18%,
+    rgba(255,255,255,.92) 48%,
+    rgba(200,230,201,.38) 62%,
+    transparent 100%
+  );
+  filter:blur(.2px);
+  animation:clickableShine 3.35s ease-in-out infinite !important;
+}
+
+@keyframes clickableBreath{
+  0%,100%{
+    transform:scale(1);
+    filter:brightness(1) saturate(1);
+    box-shadow:0 4px 14px rgba(0,0,0,.08);
+  }
+  50%{
+    transform:scale(1.028) translateY(-1px);
+    filter:brightness(1.07) saturate(1.04);
+    box-shadow:0 7px 21px rgba(46,125,50,.22),0 0 0 2px rgba(76,175,80,.08);
+  }
+}
+
+@keyframes clickableShine{
+  0%,55%{left:-65%;opacity:0}
+  61%{opacity:.18}
+  69%{opacity:.95}
+  82%{left:130%;opacity:.55}
+  88%,100%{left:145%;opacity:0}
+}
+
+/* ketika disentuh/diklik */
+:is(
+  .btn,
+  .header-btn,
+  .nav-item,
+  .project-card,
+  .profile-card[onclick],
+  .menu-card[onclick],
+  .hotspot button,
+  .design-cell,
+  .role-card,
+  .check-item,
+  .option,
+  .rating-chip,
+  .safety-item,
+  .photo-upload label
+):active{
+  animation-play-state:paused !important;
+  transform:scale(.965) !important;
+}
+
+/* yang terkunci/disabled tidak diberi petunjuk interaktif */
+.btn[disabled],
+.project-card.locked{
+  animation:none !important;
+  filter:none !important;
+  box-shadow:var(--shadow);
+}
+.btn[disabled]::after,
+.project-card.locked::after{
+  content:none !important;
+  display:none !important;
+}
+
+/* Hover desktop: sedikit lebih terangkat tanpa mengganggu breathing */
+@media (hover:hover){
+  :is(.btn:not([disabled]),.project-card:not(.locked),.profile-card[onclick],.menu-card[onclick],.hotspot button,.design-cell,.role-card,.check-item,.option,.rating-chip,.safety-item,.photo-upload label):hover{
+    filter:brightness(1.08) saturate(1.05);
+  }
+}
+
+/* ==========================
+   SCREEN 23 - GAMBAR SOAL
+   ========================== */
+
+.question-image-card{
+  width:100%;
+  background:#fff;
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:8px;
+  margin-bottom:14px;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+}
+
+.question-image{
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:390px;
+  object-fit:contain;
+  border-radius:12px;
+}
+
+.question-image-placeholder{
+  min-height:240px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:8px;
+  background:#F4F9FC;
+  border:2px dashed #90CAF9;
+  border-radius:12px;
+  color:#0D47A1;
+}
+
+.question-image-card.image-loaded .question-image-placeholder{
+  display:none;
+}
+
+.question-instruction{
+  margin:10px 0 10px;
+  font-size:15px;
+  font-weight:800;
+  color:var(--text);
+}
+
+.question-options{
+  margin-bottom:4px;
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+<header id="main-header">
+  <button class="header-btn" onclick="goBack()">←</button>
+  <div class="header-title" id="header-title">SML Ecoprint</div>
+  <div class="header-progress" id="header-progress"></div>
+</header>
+<div id="progress-wrap"><div id="progress"></div></div>
+<main id="main-content">
+
+<!-- AUXILIARY APP SCREENS: NOT COUNTED IN 93 LEARNING SCREENS -->
+<section id="screen-splash" class="screen active">
+  <div class="hero-emoji">🌿</div>
+  <h1>SML</h1>
+  <h2 style="color:#fff;font-weight:400;margin-top:2px">ECOPRINT</h2>
+  <p>Science Mobile Learning berbasis Proyek Ecoprint</p>
+  <button class="btn" style="background:#fff;color:var(--primary-dark);max-width:260px;border-radius:24px" onclick="showAux('identity')">Mulai Belajar</button>
+</section>
+
+<section id="screen-identity" class="screen">
+  <div class="text-center">
+    <div class="hero-emoji">👤</div>
+    <h1>Halo, Selamat Datang!</h1>
+    <p>Lengkapi identitasmu untuk mulai belajar.</p>
+  </div>
+  <div class="card">
+    <div class="form-group"><label>Nama Lengkap</label><input type="text" id="student-name" placeholder="Masukkan namamu"></div>
+    <div class="form-group"><label>Kelas</label><input type="text" id="student-class" placeholder="Contoh: VII A"></div>
+    <div class="form-group"><label>Kelompok</label><input type="text" id="student-group" placeholder="Nama / nomor kelompok"></div>
+  </div>
+  <button class="btn" onclick="saveIdentity()">Simpan & Masuk Beranda</button>
+</section>
+
+<section id="screen-home" class="screen">
+  <h1>Beranda</h1>
+  <p>Halo, <strong id="home-name">Siswa</strong>!</p>
+  <div class="card profile-card" onclick="openPopup('profile-popup')" style="cursor:pointer">
+    <div class="profile-avatar">👤</div>
+    <div style="flex:1">
+      <h3 id="home-profile-name" style="color:var(--primary-dark)">Profil Siswa</h3>
+      <p class="small" style="margin:4px 0">Kelas: <strong id="home-class">-</strong> • Kelompok: <strong id="home-group">-</strong></p>
+      <div style="height:7px;background:#eee;border-radius:10px;overflow:hidden;margin-top:8px"><div id="home-progress-bar" style="height:100%;width:0;background:var(--primary)"></div></div>
+      <p class="small" style="margin:4px 0 0">Progres keseluruhan: <strong id="home-progress-text">0%</strong></p>
+    </div>
+  </div>
+  <div class="section-label">Pilih Pertemuan</div>
+  <div class="project-card" onclick="goLesson(1)">
+    <div class="project-icon" style="background:#E3F2FD">🔬</div>
+    <div style="flex:1"><h2 style="margin:0">Pertemuan 1</h2><p style="margin:2px 0 0">Memahami Materi Sains</p><small>Wujud zat, model partikel, difusi</small></div>
+    <div style="font-size:20px;color:var(--primary)">›</div>
+  </div>
+  <div class="project-card locked" id="meeting2-card" onclick="startMeeting2()">
+    <div class="project-icon" style="background:#F3E5F5">🧪</div>
+    <div style="flex:1"><h2 style="margin:0">Pertemuan 2</h2><p style="margin:2px 0 0">Laboratorium Sains</p><small>Mini-lab dan Peta Bukti Sains</small></div>
+    <div id="meeting2-lock" style="font-size:17px">🔒</div>
+  </div>
+  <div class="project-card locked" id="meeting3-card" onclick="startMeeting3()">
+    <div class="project-icon" style="background:#FFF3E0">📝</div>
+    <div style="flex:1"><h2 style="margin:0">Pertemuan 3</h2><p style="margin:2px 0 0">Rancang dengan Sains</p><small>Blueprint totebag ecoprint</small></div>
+    <div id="meeting3-lock" style="font-size:17px">🔒</div>
+  </div>
+  <div class="project-card locked" id="meeting4-card" onclick="startMeeting4()">
+    <div class="project-icon" style="background:#E8F5E9">👜</div>
+    <div style="flex:1"><h2 style="margin:0">Pertemuan 4</h2><p style="margin:2px 0 0">Produksi & Analisis Sains</p><small>Steam, Science Checkpoint, refleksi</small></div>
+    <div id="meeting4-lock" style="font-size:17px">🔒</div>
+  </div>
+
+  <div class="section-label">Progres Belajarmu</div>
+  <div class="grid-2">
+    <div class="menu-card" style="cursor:default;text-align:left">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:23px">🔬</span><strong id="meeting1-progress-label">0/20</strong></div>
+      <div style="font-weight:800;margin:6px 0 3px">Pertemuan 1</div>
+      <small id="meeting1-status">Mulai belajar</small>
+      <div style="height:6px;background:#eee;border-radius:8px;overflow:hidden;margin-top:8px"><div id="meeting1-progress-bar" style="height:100%;width:0;background:var(--accent-blue);transition:width .3s"></div></div>
+    </div>
+    <div class="menu-card" id="meeting2-progress-card" style="cursor:default;text-align:left;opacity:.65">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:23px">🧪</span><strong id="meeting2-progress-label">0/27</strong></div>
+      <div style="font-weight:800;margin:6px 0 3px">Pertemuan 2</div><small id="meeting2-status">Belum dimulai</small>
+      <div style="height:6px;background:#eee;border-radius:8px;overflow:hidden;margin-top:8px"><div id="meeting2-progress-bar" style="height:100%;width:0;background:#9C27B0;transition:width .3s"></div></div>
+    </div>
+    <div class="menu-card" id="meeting3-progress-card" style="cursor:default;text-align:left;opacity:.65">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:23px">📝</span><strong id="meeting3-progress-label">0/18</strong></div>
+      <div style="font-weight:800;margin:6px 0 3px">Pertemuan 3</div><small id="meeting3-status">Belum dimulai</small>
+      <div style="height:6px;background:#eee;border-radius:8px;overflow:hidden;margin-top:8px"><div id="meeting3-progress-bar" style="height:100%;width:0;background:#FF9800;transition:width .3s"></div></div>
+    </div>
+    <div class="menu-card" id="meeting4-progress-card" style="cursor:default;text-align:left;opacity:.65">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:23px">👜</span><strong id="meeting4-progress-label">0/28</strong></div>
+      <div style="font-weight:800;margin:6px 0 3px">Pertemuan 4</div><small id="meeting4-status">Belum dimulai</small>
+      <div style="height:6px;background:#eee;border-radius:8px;overflow:hidden;margin-top:8px"><div id="meeting4-progress-bar" style="height:100%;width:0;background:var(--primary);transition:width .3s"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PERTEMUAN 1: LEARNING SCREEN 1-20 -->
+<section id="screen-1" class="screen lesson" data-lesson="1">
+  <div class="text-center">
+    <div class="hero-emoji">👜🌿</div>
+    <span class="pill">Siklus 1 • Pahami Sainsnya</span>
+    <h1 style="margin-top:10px">Misi Sains Dimulai!</h1>
+    <h2 style="color:var(--navy)">Membongkar Sains di Balik Ecoprint</h2>
+  </div>
+  <div class="card card-yellow">
+    <p style="color:var(--text);margin:0">Pernah melihat daun meninggalkan warna dan pola pada totebag? Di balik proses itu ada banyak fenomena IPA yang dapat kita selidiki.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card text-center" style="padding:10px"><div style="font-size:32px">👜</div><small>Totebag</small></div>
+    <div class="card text-center" style="padding:10px"><div style="font-size:32px">🌿</div><small>Daun</small></div>
+    <div class="card text-center" style="padding:10px"><div style="font-size:32px">🔬</div><small>Sains</small></div>
+  </div>
+  <button class="btn btn-yellow" onclick="goLesson(2)">Mulai Misi →</button>
+</section>
+
+<section id="screen-2" class="screen lesson" data-lesson="2">
+  <h1>🎯 Target Belajarku</h1>
+  <p>Sebelum memulai, tentukan apa yang ingin kamu kuasai. Pilih minimal 2 target.</p>
+  <div class="card" id="target-group">
+    <label class="check-item"><input type="checkbox" id="target-1"><span>🧊 Membedakan padat, cair, dan gas.</span></label>
+    <label class="check-item"><input type="checkbox" id="target-2"><span>💧 Menjelaskan sifat zat.</span></label>
+    <label class="check-item"><input type="checkbox" id="target-3"><span>🔵 Menjelaskan susunan dan gerak partikel.</span></label>
+    <label class="check-item"><input type="checkbox" id="target-4"><span>🌿 Menghubungkan konsep zat dengan ecoprint.</span></label>
+  </div>
+  <div class="card card-yellow small">💡 Targetmu akan disimpan dan kita cek kembali pada akhir kegiatan.</div>
+  <button class="btn" onclick="saveTargets()">Simpan Target & Lanjut</button>
+</section>
+
+<section id="screen-3" class="screen lesson" data-lesson="3">
+  <h1>👀 Amati Fenomena</h1>
+  <p>Perhatikan <strong>video proses ecoprint</strong> berikut. Amati bahan yang digunakan dan perubahan yang terjadi.</p>
+  <div class="video-card">
+    <video controls playsinline preload="metadata">
+      <source src="media/video/video1.mp4" type="video/mp4">
+      Browser tidak mendukung video MP4.
+    </video>
+  </div>
+  <div class="video-note">🎥 Simak video di atas dengan saksama!. Fokuskan perhatian pada proses dari awal hingga muncul motif pada totebag.</div>
+  <div class="form-group" style="margin-top:14px"><label>Apa yang paling membuatmu penasaran?</label>
+    <select id="s3-curious"><option value="">Pilih...</option><option>Mengapa warna dapat berpindah?</option><option>Mengapa digunakan uap?</option><option>Mengapa hasil daun bisa berbeda?</option><option>Bagaimana zat berubah selama proses?</option><option>Lainnya</option></select>
+  </div>
+  <button class="btn" onclick="saveAndNext('s3-curious',4)">Lanjut</button>
+</section>
+
+<section id="screen-4" class="screen lesson" data-lesson="4">
+  <div class="text-center"><div class="hero-emoji" style="font-size:56px">❓</div><h1>Pertanyaan Besar Kita</h1></div>
+  <div class="card card-yellow text-center"><h2 style="color:var(--navy);font-size:21px">“Sains apa saja yang terjadi selama proses ecoprint?”</h2></div>
+  <div class="form-group"><label>Tuliskan dugaan awalmu. Tidak masalah jika belum tepat.</label><textarea id="s4-guess" placeholder="Menurut saya, proses ecoprint melibatkan ... karena ..."></textarea></div>
+  <div class="card card-blue small">💡 Dugaanmu akan disimpan. Di akhir Siklus 1 kita akan membandingkannya dengan bukti yang kamu temukan.</div>
+  <button class="btn" onclick="saveAndNext('s4-guess',5)">Simpan Dugaan & Lanjut</button>
+</section>
+
+<section id="screen-5" class="screen lesson" data-lesson="5">
+  <h1>🌿 Kenalan dengan Ecoprint</h1>
+  <div class="card card-soft"><p style="color:var(--text);margin:0">Ecoprint adalah teknik menghasilkan warna dan pola pada tekstil dengan memanfaatkan bagian tumbuhan seperti daun atau bunga. Dalam prosesnya, pigmen dan senyawa tumbuhan dapat berpindah ke media tekstil melalui perlakuan tertentu seperti kontak, tekanan, pemanasan, dan penggunaan mordant.</p></div>
+  <div class="hotspot"><span class="emoji">🍃</span><div><strong>Daun</strong><p class="small" style="margin:2px 0">Bagian tumbuhan yang mengandung pigmen alami.</p></div><button onclick="toast('🍃 Daun menjadi salah satu sumber pigmen dan bentuk motif.')">+</button></div>
+  <div class="hotspot"><span class="emoji">👜</span><div><strong>Totebag</strong><p class="small" style="margin:2px 0">Media tekstil berbahan katun/blacu.</p></div><button onclick="toast('👜 Totebag menjadi media penerima warna dan pola.')">+</button></div>
+  <div class="hotspot"><span class="emoji">🎨</span><div><strong>Motif</strong><p class="small" style="margin:2px 0">Jejak warna dan bentuk dari tumbuhan.</p></div><button onclick="toast('🎨 Motif adalah hasil yang dapat kita amati, bukan satu-satunya tujuan belajar.')">+</button></div>
+  <button class="btn" onclick="goLesson(6)">Lanjut</button>
+</section>
+
+<section id="screen-6" class="screen lesson" data-lesson="6">
+  <h1>📘 Apa Itu Materi?</h1>
+  <div class="card card-blue"><p style="color:var(--text);margin:0"><strong>Materi</strong> adalah segala sesuatu yang memiliki massa dan menempati ruang (memiliki volume).</p></div>
+  <p>Pilih semua yang termasuk materi.</p>
+  <div class="grid-2" id="matter-options">
+    <label class="check-item"><input type="checkbox" value="totebag"><span>👜 Totebag</span></label>
+    <label class="check-item"><input type="checkbox" value="daun"><span>🍃 Daun</span></label>
+    <label class="check-item"><input type="checkbox" value="air"><span>💧 Air</span></label>
+    <label class="check-item"><input type="checkbox" value="larutan"><span>🧪 Larutan</span></label>
+    <label class="check-item"><input type="checkbox" value="uap"><span>💨 Uap air</span></label>
+    <label class="check-item"><input type="checkbox" value="cahaya"><span>💡 Cahaya</span></label>
+  </div>
+  <div id="matter-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkMatter()">Cek Jawaban</button>
+  <button id="matter-next" class="btn" disabled onclick="goLesson(7)">Lanjut</button>
+</section>
+
+<section id="screen-7" class="screen lesson" data-lesson="7">
+  <h1>🧊💧💨 Padat, Cair, atau Gas?</h1>
+  <p>Kelompokkan setiap bahan berdasarkan wujud zatnya.</p>
+  <div class="classify-grid" id="classify-grid">
+    <div class="classify-card"><div class="emoji">👜</div><b>Totebag</b><select data-answer="Padat"><option value="">Pilih</option><option>Padat</option><option>Cair</option><option>Gas</option></select></div>
+    <div class="classify-card"><div class="emoji">🍃</div><b>Daun</b><select data-answer="Padat"><option value="">Pilih</option><option>Padat</option><option>Cair</option><option>Gas</option></select></div>
+    <div class="classify-card"><div class="emoji">🪢</div><b>Tali</b><select data-answer="Padat"><option value="">Pilih</option><option>Padat</option><option>Cair</option><option>Gas</option></select></div>
+    <div class="classify-card"><div class="emoji">💧</div><b>Air</b><select data-answer="Cair"><option value="">Pilih</option><option>Padat</option><option>Cair</option><option>Gas</option></select></div>
+    <div class="classify-card"><div class="emoji">🧪</div><b>Larutan</b><select data-answer="Cair"><option value="">Pilih</option><option>Padat</option><option>Cair</option><option>Gas</option></select></div>
+    <div class="classify-card"><div class="emoji">💨</div><b>Uap air</b><select data-answer="Gas"><option value="">Pilih</option><option>Padat</option><option>Cair</option><option>Gas</option></select></div>
+  </div>
+  <div id="classify-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkClassify()">Cek Jawaban</button>
+  <button id="classify-next" class="btn" disabled onclick="goLesson(8)">Lanjut</button>
+</section>
+
+<section id="screen-8" class="screen lesson" data-lesson="8">
+  <h1>⚙️ Mengapa Sifatnya Berbeda?</h1>
+  <div class="state-row">
+    <div class="state-mini solid">🧊<br>Padat<br><small>bentuk & volume relatif tetap</small></div>
+    <div class="state-mini liquid">💧<br>Cair<br><small>mengikuti wadah, volume relatif tetap</small></div>
+    <div class="state-mini gas">💨<br>Gas<br><small>memenuhi ruang wadah</small></div>
+  </div>
+  <div class="card card-yellow" style="margin-top:12px"><b>Tantangan:</b><p style="margin:6px 0 0;color:var(--text)">Mengapa air berubah bentuk ketika dipindahkan ke wadah lain, tetapi volumenya relatif tetap?</p></div>
+  <label class="option"><input type="radio" name="s8" value="a"><span>Karena partikel air sangat berjauhan.</span></label>
+  <label class="option"><input type="radio" name="s8" value="b"><span>Karena partikel zat cair berdekatan tetapi dapat bergeser satu sama lain, sehingga mengikuti bentuk wadah, sedangkan volumenya relatif tetap.</span></label>
+  <label class="option"><input type="radio" name="s8" value="c"><span>Karena partikel air diam dan tidak bergerak.</span></label>
+  <label class="option"><input type="radio" name="s8" value="d"><span>Karena air berubah menjadi gas saat dipindahkan.</span></label>
+  <div id="s8-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS8()">Cek Jawaban</button>
+  <button id="s8-next" class="btn" disabled onclick="goLesson(9)">Lanjut</button>
+</section>
+
+<section id="screen-9" class="screen lesson" data-lesson="9">
+  <h1>🔬 Masuk ke Dunia Partikel</h1>
+  <p>Sifat benda yang kita lihat secara langsung dapat dijelaskan melalui susunan, jarak, dan gerak partikel penyusunnya.</p>
+  <div class="card">
+    <div class="between"><b>💧 Air</b><span class="pill" id="zoom-label">Makroskopis</span></div>
+    <div id="macro-view" class="text-center" style="padding:20px 0;font-size:88px">🥛</div>
+    <div id="micro-view" class="particle-box" style="display:none"></div>
+    <div class="range-wrap"><div class="legend"><span>Makro</span><span>Mikro</span></div><input type="range" min="0" max="100" value="0" oninput="updateMacroMicro(this.value)"></div>
+  </div>
+  <div class="card card-blue small">ℹ️ Model partikel membantu kita membayangkan bagian materi yang tidak dapat diamati langsung.</div>
+  <button class="btn" onclick="goLesson(10)">Lanjut</button>
+</section>
+
+<section id="screen-10" class="screen lesson" data-lesson="10">
+  <h1>🔵 Partikel Zat Padat</h1>
+  <p>Pada zat padat, partikel tersusun berdekatan dan posisinya relatif tetap. Partikel tetap bergerak, terutama bergetar di sekitar posisinya.</p>
+  <div id="solid-particles" class="particle-box"></div>
+  <div class="grid-2">
+    <div class="card text-center" style="padding:10px"><div style="font-size:30px">🍃</div><small>Daun</small></div>
+    <div class="card text-center" style="padding:10px"><div style="font-size:30px">👜</div><small>Totebag</small></div>
+  </div>
+  <div class="card card-yellow small">💡 Bentuk dan volume zat padat relatif tetap karena partikelnya berdekatan dan tidak berpindah bebas.</div>
+  <button class="btn" onclick="goLesson(11)">Lanjut</button>
+</section>
+
+<section id="screen-11" class="screen lesson" data-lesson="11">
+  <h1>💧 Partikel Zat Cair</h1>
+  <p>Partikel zat cair tetap berdekatan, tetapi tidak berada pada posisi yang kaku sehingga dapat bergeser satu sama lain.</p>
+  <div id="liquid-particles" class="particle-box"></div>
+  <div class="card card-blue small">Karena partikelnya dapat bergeser, zat cair dapat mengalir dan mengikuti bentuk wadah, tetapi volumenya relatif tetap.</div>
+  <button class="btn" onclick="goLesson(12)">Lanjut</button>
+</section>
+
+<section id="screen-12" class="screen lesson" data-lesson="12">
+  <h1>💨 Partikel Zat Gas</h1>
+  <p>Partikel gas berjauhan dan bergerak bebas ke segala arah. Karena itu gas tidak memiliki bentuk dan volume tetap dan dapat memenuhi ruang wadahnya.</p>
+  <div id="gas-particles" class="particle-box"></div>
+  <div class="card card-purple small">Contoh dalam konteks ecoprint: uap air yang terbentuk selama proses pengukusan.</div>
+  <button class="btn" onclick="goLesson(13)">Lanjut</button>
+</section>
+
+<section id="screen-13" class="screen lesson" data-lesson="13">
+  <h1>🧩 Tantangan Model Partikel</h1>
+  <p>Amati susunan partikel berikut, lalu pasangkan setiap model dengan wujud zat yang tepat.</p>
+  <div class="stack" id="model-match">
+    <div class="card model-match-card">
+      <div class="model-match-layout">
+        <div class="model-preview-panel"><span class="model-letter">A</span><div id="model-a-preview" class="model-diagram"></div></div>
+        <div class="model-answer"><select data-answer="Padat"><option value="">Model A adalah...</option><option>Padat</option><option>Cair</option><option>Gas</option></select><p class="small">Partikelnya tersusun sangat rapat dan teratur.</p></div>
+      </div>
+    </div>
+    <div class="card model-match-card">
+      <div class="model-match-layout">
+        <div class="model-preview-panel"><span class="model-letter">B</span><div id="model-b-preview" class="model-diagram"></div></div>
+        <div class="model-answer"><select data-answer="Cair"><option value="">Model B adalah...</option><option>Padat</option><option>Cair</option><option>Gas</option></select><p class="small">Partikelnya tetap berdekatan, tetapi susunannya tidak teratur dan dapat bergeser.</p></div>
+      </div>
+    </div>
+    <div class="card model-match-card">
+      <div class="model-match-layout">
+        <div class="model-preview-panel"><span class="model-letter">C</span><div id="model-c-preview" class="model-diagram"></div></div>
+        <div class="model-answer"><select data-answer="Gas"><option value="">Model C adalah...</option><option>Padat</option><option>Cair</option><option>Gas</option></select><p class="small">Partikelnya berjauhan dan bergerak bebas ke segala arah.</p></div>
+      </div>
+    </div>
+  </div>
+  <div id="model-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkModelMatch()">Periksa Jawaban</button>
+  <button id="model-next" class="btn" disabled onclick="goLesson(14)">Lanjut</button>
+</section>
+
+<section id="screen-14" class="screen lesson" data-lesson="14">
+  <h1>⚛️ Partikel Tidak Pernah Diam</h1>
+  <p>Semua partikel materi selalu bergerak. Ketika energi termal meningkat, gerak partikel cenderung menjadi lebih cepat.</p>
+  <div class="card">
+    <div class="between"><b>🌡️ Atur kondisi</b><span id="temp-text" class="pill">Suhu rendah</span></div>
+    <div id="temp-particles" class="particle-box"></div>
+    <div class="range-wrap"><div class="legend"><span>lebih rendah</span><span>lebih tinggi</span></div><input id="temp-range" type="range" min="0" max="100" value="25" oninput="updateTemp(this.value)"></div>
+  </div>
+  <div class="form-group"><label>Menurutmu, apa yang terjadi pada gerak partikel saat energi termal meningkat?</label><select id="s14-answer"><option value="">Pilih...</option><option value="lambat">Bergerak lebih lambat</option><option value="cepat">Bergerak lebih cepat</option><option value="tetap">Tetap sama</option></select></div>
+  <button class="btn" onclick="saveAndNext('s14-answer',15)">Lanjut</button>
+</section>
+
+<section id="screen-15" class="screen lesson" data-lesson="15">
+  <h1>🧪 Mini Lab: Warna Menyebar</h1>
+  <p>Amati simulasi setetes pewarna yang dimasukkan ke dalam air tanpa diaduk.</p>
+  <div id="diffusion-tank" class="diffusion-tank"><div class="drop"></div></div>
+  <button class="btn btn-yellow" onclick="runDiffusion()">▶ Mulai Simulasi</button>
+  <div class="card card-purple small">💡 Perhatikan bagaimana zat warna perlahan menyebar dan membuat warna air semakin merata.</div>
+  <button id="s15-next" class="btn" disabled onclick="goLesson(16)">Lanjut</button>
+</section>
+
+<section id="screen-16" class="screen lesson" data-lesson="16">
+  <h1>🔎 Apa yang Terjadi?</h1>
+  <div class="grid-2">
+    <div class="card text-center"><div style="font-size:45px">🟣💧</div><b>Awal</b><p class="small">Zat warna terkonsentrasi di satu bagian.</p></div>
+    <div class="card text-center"><div style="font-size:45px">💜💧</div><b>Setelah beberapa waktu</b><p class="small">Zat warna lebih tersebar.</p></div>
+  </div>
+  <div class="form-group"><label>Mengapa partikel zat warna dapat menyebar?</label><textarea id="s16-observation" placeholder="Tulis penjelasanmu..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s16-observation',17)">Simpan & Lanjut</button>
+</section>
+
+<section id="screen-17" class="screen lesson" data-lesson="17">
+  <h1>🎯 Kenalan dengan Difusi</h1>
+  <div class="card card-purple"><p style="color:var(--text);margin:0"><strong>Difusi</strong> adalah perpindahan dan penyebaran partikel akibat gerak acak dari daerah dengan konsentrasi lebih tinggi menuju daerah dengan konsentrasi lebih rendah hingga menjadi lebih merata.</p></div>
+  <div class="stack">
+    <div class="card"><b>✅ Terjadi karena partikel terus bergerak.</b></div>
+    <div class="card"><b>✅ Mudah diamati pada gas dan cairan.</b></div>
+    <div class="card"><b>✅ Contoh: aroma menyebar di udara atau zat warna menyebar dalam air.</b></div>
+  </div>
+  <button class="btn" onclick="goLesson(18)">Lanjut</button>
+</section>
+
+<section id="screen-18" class="screen lesson" data-lesson="18">
+  <h1>🌿 Hubungkan dengan Ecoprint</h1>
+  <div class="card card-soft">
+    <div class="between"><div class="text-center"><div style="font-size:46px">🍃</div><small>Pigmen di jaringan daun</small></div><div style="font-size:30px">➡️</div><div class="text-center"><div style="font-size:46px">👜</div><small>Serat totebag</small></div></div>
+  </div>
+  <div class="card card-yellow"><p style="color:var(--text);margin:0">Konsep difusi membantu kita memahami bahwa partikel dapat berpindah dan menyebar. Dalam proses ecoprint, pigmen dan senyawa tumbuhan dapat berpindah dari jaringan daun menuju media tekstil dengan bantuan kontak, perlakuan panas, tekanan, dan kondisi bahan.</p></div>
+  <div class="card card-blue small">ℹ️ Pada tahap ini kita memakai <strong>model difusi sederhana</strong> untuk memahami perpindahan partikel. Tidak semua mekanisme perpindahan warna pada ecoprint dijelaskan hanya oleh difusi.</div>
+  <button class="btn" onclick="goLesson(19)">Lanjut</button>
+</section>
+
+<section id="screen-19" class="screen lesson" data-lesson="19">
+  <h1>🗺️ Peta Bukti 1</h1>
+  <p>Rangkum konsep yang sudah kamu pelajari pada Pertemuan 1.</p>
+  <div class="concept-map">
+    <div class="concept-node node1">🧊💧💨<br>Wujud Zat</div>
+    <div class="concept-node node2">🔵<br>Model Partikel</div>
+    <div class="concept-node node3">🟣➡️<br>Difusi</div>
+    <div class="concept-node node4">🌿👜<br>Fenomena Ecoprint</div>
+  </div>
+  <div class="form-group" style="margin-top:14px"><label>Konsep apa yang menurutmu paling penting hari ini? Jelaskan alasannya.</label><textarea id="s19-note" placeholder="Tulis catatanmu..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s19-note',20)">Simpan Peta Bukti & Lanjut</button>
+</section>
+
+<section id="screen-20" class="screen lesson" data-lesson="20">
+  <h1>🚩 Bersiap untuk Laboratorium Sains</h1>
+  <p>Pada Pertemuan 2, kelompokmu akan melakukan beberapa mini-lab untuk mengumpulkan bukti tentang perubahan zat dan sifat-sifatnya.</p>
+  <div class="stack">
+    <div class="card row"><div class="emoji-box">💧</div><div><b>Mini Lab 1 — Air yang Berubah</b><p class="small" style="margin:3px 0">Menguap dan mengembun.</p></div></div>
+    <div class="card row"><div class="emoji-box">🧪</div><div><b>Mini Lab 2 — Detektif Perubahan</b><p class="small" style="margin:3px 0">Perubahan fisika atau kimia?</p></div></div>
+    <div class="card row"><div class="emoji-box">⚖️</div><div><b>Mini Lab 3 — Massa atau Volume?</b><p class="small" style="margin:3px 0">Mengenal massa jenis.</p></div></div>
+    <div class="card row"><div class="emoji-box">🌊</div><div><b>Mini Lab 4 — Mengapung atau Tenggelam?</b><p class="small" style="margin:3px 0">Penerapan massa jenis.</p></div></div>
+  </div>
+  <div class="section-label">Siapkan peranmu dalam kelompok</div>
+  <div class="role-grid">
+    <label class="role-card"><input type="checkbox" id="role-observer"> <span class="emoji">👀</span>Pengamat</label>
+    <label class="role-card"><input type="checkbox" id="role-note"> <span class="emoji">📝</span>Pencatat bukti</label>
+    <label class="role-card"><input type="checkbox" id="role-doc"> <span class="emoji">📷</span>Dokumentasi</label>
+    <label class="role-card"><input type="checkbox" id="role-time"> <span class="emoji">⏱️</span>Penjaga waktu</label>
+  </div>
+  <button class="btn btn-blue" onclick="finishMeeting1()">Selesai Pertemuan 1 ✓</button>
+</section>
+
+<!-- PERTEMUAN 2: LEARNING SCREEN 21-47 -->
+<section id="screen-21" class="screen lesson" data-lesson="21">
+  <h1>🧪 Laboratorium Sains Ecoprint</h1>
+  <p>Hari ini kita mengumpulkan <b>bukti sains</b>, bukan membuat totebag. Kamu akan melakukan beberapa mini-lab untuk memahami perubahan zat secara lebih dalam.</p>
+  <div class="card card-yellow"><b>🎯 Fokus Pertemuan 2</b><p class="small" style="margin:6px 0 0">Perubahan wujud & energi • perubahan fisika-kimia • massa jenis • mengapung, melayang, tenggelam.</p></div>
+  <div class="grid-2">
+    <div class="card text-center"><div class="hero-emoji" style="font-size:42px">💧</div><b>Mini Lab 1</b><p class="small">Air yang Berubah</p></div>
+    <div class="card text-center"><div class="hero-emoji" style="font-size:42px">🔎</div><b>Mini Lab 2</b><p class="small">Detektif Perubahan</p></div>
+    <div class="card text-center"><div class="hero-emoji" style="font-size:42px">⚖️</div><b>Mini Lab 3</b><p class="small">Massa Jenis</p></div>
+    <div class="card text-center"><div class="hero-emoji" style="font-size:42px">🌊</div><b>Mini Lab 4</b><p class="small">Mengapung atau Tenggelam?</p></div>
+  </div>
+  <button class="btn btn-blue" onclick="goLesson(22)">Mulai Laboratorium →</button>
+</section>
+
+<section id="screen-22" class="screen lesson" data-lesson="22">
+  <h1>💧 Mini Lab 1 — Air yang Berubah</h1>
+  <p>Amati demonstrasi guru atau simulasi proses pemanasan air. Catat apa yang kamu lihat sebelum, selama, dan setelah pemanasan.</p>
+  <div class="card text-center"><div style="font-size:70px">🍲♨️</div><p style="margin:8px 0 0"><b>Air dipanaskan → muncul uap → terbentuk tetesan pada permukaan yang lebih dingin.</b></p></div>
+  <div class="form-group"><label>Apa perubahan yang kamu amati?</label><textarea id="s22-observe" placeholder="Contoh: mula-mula air cair, kemudian muncul uap..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s22-observe',23)">Simpan Pengamatan →</button>
+</section>
+
+<section id="screen-23" class="screen lesson" data-lesson="23">
+
+  <!-- GAMBAR SOAL: sudah berisi judul + pertanyaan -->
+  <div class="question-image-card">
+    <img
+      src="media/foto/screen23.png"
+      alt="Soal Screen 23"
+      class="question-image"
+      onload="this.parentElement.classList.add('image-loaded')"
+      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+    >
+
+    <!-- Muncul jika gambar belum dimasukkan -->
+    <div class="question-image-placeholder">
+      <div style="font-size:42px">🖼️</div>
+      <strong>Gambar soal belum tersedia</strong>
+      <small>
+        Masukkan gambar ke:<br>
+        assets/foto/screen23.png
+      </small>
+    </div>
+  </div>
+
+
+  <!-- PETUNJUK -->
+  <div class="question-instruction">
+    Pilih jawaban yang paling tepat.
+  </div>
+
+
+  <!-- PILIHAN GANDA -->
+  <div class="question-options">
+
+    <label class="option">
+      <input type="radio" name="s23" value="a">
+      <span><b>A.</b> Membeku</span>
+    </label>
+
+    <label class="option">
+      <input type="radio" name="s23" value="b">
+      <span><b>B.</b> Menguap</span>
+    </label>
+
+    <label class="option">
+      <input type="radio" name="s23" value="c">
+      <span><b>C.</b> Mengembun</span>
+    </label>
+
+    <label class="option">
+      <input type="radio" name="s23" value="d">
+      <span><b>D.</b> Mencair</span>
+    </label>
+
+  </div>
+
+
+  <!-- FEEDBACK JAWABAN -->
+  <div id="s23-feedback" class="feedback"></div>
+
+
+  <!-- TOMBOL -->
+  <button
+    class="btn btn-blue"
+    onclick="checkS23()"
+  >
+    Cek Jawaban
+  </button>
+
+  <button
+    class="btn"
+    id="s23-next"
+    disabled
+    onclick="goLesson(24)"
+  >
+    Lanjut →
+  </button>
+
+</section>
+
+<section id="screen-24" class="screen lesson" data-lesson="24">
+  <h1>🔬 Lihat Partikelnya</h1>
+  <p>Ketika air dipanaskan, energi partikel bertambah. Gerak partikel menjadi lebih cepat dan pada kondisi tertentu partikel dapat lepas dari fase cair menjadi gas.</p>
+  <div class="particle-box" id="heat-particles"></div>
+  <div class="range-wrap"><label>Energi panas</label><input id="heat-range" type="range" min="20" max="100" value="35" oninput="updateHeatLab(this.value)"><div class="legend"><span>Rendah</span><b id="heat-label">Partikel bergerak lebih lambat</b><span>Tinggi</span></div></div>
+  <button class="btn" onclick="goLesson(25)">Lanjut →</button>
+</section>
+
+<section id="screen-25" class="screen lesson" data-lesson="25">
+  <h1>💧 Tetesan dari Mana?</h1>
+  <div class="card text-center"><div style="font-size:72px">🍲💨💧</div><p style="margin:6px 0 0">Uap air menyentuh permukaan yang lebih dingin dan muncul tetesan air.</p></div>
+  <p><b>Dari mana asal tetesan air tersebut?</b></p>
+  <label class="option"><input type="radio" name="s25" value="a">Dari air yang tumpah</label>
+  <label class="option"><input type="radio" name="s25" value="b">Dari uap air yang berubah kembali menjadi cair</label>
+  <label class="option"><input type="radio" name="s25" value="c">Dari udara yang berubah menjadi air</label>
+  <div id="s25-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS25()">Cek Jawaban</button>
+  <button class="btn" id="s25-next" disabled onclick="goLesson(26)">Lanjut →</button>
+</section>
+
+<section id="screen-26" class="screen lesson" data-lesson="26">
+  <h1>🌧️ Mengembun: Gas Menjadi Cair</h1>
+  <div class="card card-blue"><div class="row"><div class="emoji-box">☁️</div><div><b>Uap air (gas)</b><p class="small" style="margin:3px 0">Partikel bergerak bebas dan relatif berjauhan.</p></div></div></div>
+  <div class="text-center" style="font-size:32px;margin:-4px 0 8px">⬇️ kehilangan energi</div>
+  <div class="card card-soft"><div class="row"><div class="emoji-box">💧</div><div><b>Air cair</b><p class="small" style="margin:3px 0">Partikel kembali lebih berdekatan.</p></div></div></div>
+  <p class="small">Perubahan dari gas menjadi cair disebut <b>mengembun</b>.</p>
+  <button class="btn" onclick="goLesson(27)">Lanjut →</button>
+</section>
+
+<section id="screen-27" class="screen lesson" data-lesson="27">
+  <h1>🔥 Energi dalam Perubahan Wujud</h1>
+  <p>Pasangkan proses berikut dengan perubahan energinya.</p>
+  <div class="card">
+    <label>Menguap (cair → gas)</label>
+    <select id="s27-evap"><option value="">Pilih...</option><option value="absorb">Menyerap energi panas</option><option value="release">Melepaskan energi panas</option></select>
+  </div>
+  <div class="card">
+    <label>Mengembun (gas → cair)</label>
+    <select id="s27-cond"><option value="">Pilih...</option><option value="absorb">Menyerap energi panas</option><option value="release">Melepaskan energi panas</option></select>
+  </div>
+  <div id="s27-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS27()">Periksa</button>
+  <button class="btn" id="s27-next" disabled onclick="goLesson(28)">Simpan ke Peta Bukti →</button>
+</section>
+
+<section id="screen-28" class="screen lesson" data-lesson="28">
+  <h1>🗺️ Peta Bukti 2 — Perubahan Wujud</h1>
+  <div class="concept-map">
+    <div class="concept-node node1">💧 Air cair</div>
+    <div class="concept-node node4">☁️ Uap air</div>
+    <div class="concept-node node2">🔥 Menguap<br><small>menyerap energi</small></div>
+    <div class="concept-node node3">🌧️ Mengembun<br><small>melepas energi</small></div>
+  </div>
+  <div class="form-group mt-2"><label>Catatan bukti kelompokmu</label><textarea id="s28-note" placeholder="Tuliskan bukti atau contoh yang kamu amati..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s28-note',29)">Simpan Peta Bukti 2 →</button>
+</section>
+
+<section id="screen-29" class="screen lesson" data-lesson="29">
+  <h1>🔎 Mini Lab 2 — Detektif Perubahan</h1>
+  <p>Klasifikasikan setiap fenomena sebagai perubahan fisika atau kimia.</p>
+  <div id="change-classify" class="stack">
+    <div class="classify-card row"><span style="font-size:30px">🧵</span><div style="flex:1;text-align:left"><b>Kain dilipat</b></div><select data-answer="fisika"><option value="">Pilih</option><option value="fisika">Fisika</option><option value="kimia">Kimia</option></select></div>
+    <div class="classify-card row"><span style="font-size:30px">🍃✂️</span><div style="flex:1;text-align:left"><b>Daun dipotong</b></div><select data-answer="fisika"><option value="">Pilih</option><option value="fisika">Fisika</option><option value="kimia">Kimia</option></select></div>
+    <div class="classify-card row"><span style="font-size:30px">💧☁️</span><div style="flex:1;text-align:left"><b>Air menguap</b></div><select data-answer="fisika"><option value="">Pilih</option><option value="fisika">Fisika</option><option value="kimia">Kimia</option></select></div>
+    <div class="classify-card row"><span style="font-size:30px">📄🔥</span><div style="flex:1;text-align:left"><b>Kertas dibakar</b></div><select data-answer="kimia"><option value="">Pilih</option><option value="fisika">Fisika</option><option value="kimia">Kimia</option></select></div>
+    <div class="classify-card row"><span style="font-size:30px">🔩🟤</span><div style="flex:1;text-align:left"><b>Besi berkarat</b></div><select data-answer="kimia"><option value="">Pilih</option><option value="fisika">Fisika</option><option value="kimia">Kimia</option></select></div>
+  </div>
+  <div id="s29-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS29()">Cek Klasifikasi</button>
+  <button class="btn" id="s29-next" disabled onclick="goLesson(30)">Lanjut →</button>
+</section>
+
+<section id="screen-30" class="screen lesson" data-lesson="30">
+  <h1>🧩 Apa Itu Perubahan Fisika?</h1>
+  <div class="card card-blue"><p style="margin:0"><b>Perubahan fisika</b> mengubah bentuk, ukuran, atau wujud zat tanpa menghasilkan zat baru.</p></div>
+  <div class="grid-2">
+    <div class="card text-center"><div style="font-size:48px">🧵↪️</div><b>Melipat kain</b><p class="small">Bentuk berubah</p></div>
+    <div class="card text-center"><div style="font-size:48px">🧊➡️💧</div><b>Es mencair</b><p class="small">Wujud berubah</p></div>
+  </div>
+  <button class="btn" onclick="goLesson(31)">Lanjut →</button>
+</section>
+
+<section id="screen-31" class="screen lesson" data-lesson="31">
+  <h1>🧪 Apa Itu Perubahan Kimia?</h1>
+  <div class="card card-purple"><p style="margin:0"><b>Perubahan kimia</b> menghasilkan zat baru yang memiliki sifat berbeda dari zat semula.</p></div>
+  <div class="grid-2">
+    <div class="card text-center"><div style="font-size:48px">📄🔥</div><b>Kertas dibakar</b><p class="small">Terbentuk abu dan gas</p></div>
+    <div class="card text-center"><div style="font-size:48px">🔩🟤</div><b>Besi berkarat</b><p class="small">Terbentuk karat</p></div>
+  </div>
+  <p class="small">Petunjuk perubahan kimia dapat berupa terbentuknya gas, endapan, perubahan suhu, bau, atau warna—tetapi satu petunjuk saja tidak selalu cukup sebagai bukti.</p>
+  <button class="btn" onclick="goLesson(32)">Lanjut →</button>
+</section>
+
+<section id="screen-32" class="screen lesson" data-lesson="32">
+  <h1>⚠️ Jangan Tertipu Warna!</h1>
+  <div class="card card-yellow"><p style="margin:0">Perubahan warna <b>dapat menjadi petunjuk</b> adanya perubahan kimia, tetapi tidak otomatis membuktikan bahwa zat baru terbentuk.</p></div>
+  <p><b>Pernyataan mana yang paling tepat?</b></p>
+  <label class="option"><input type="radio" name="s32" value="a">Setiap perubahan warna pasti perubahan kimia.</label>
+  <label class="option"><input type="radio" name="s32" value="b">Perubahan warna dapat menjadi petunjuk, tetapi perlu bukti lain.</label>
+  <label class="option"><input type="radio" name="s32" value="c">Perubahan warna selalu perubahan fisika.</label>
+  <div id="s32-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS32()">Cek Jawaban</button>
+  <button class="btn" id="s32-next" disabled onclick="goLesson(33)">Lanjut →</button>
+</section>
+
+<section id="screen-33" class="screen lesson" data-lesson="33">
+  <h1>📋 Sebelum — Sesudah — Bukti</h1>
+  <p>Analisis tiga fenomena berikut. Fokuskan alasan pada bukti yang dapat diamati.</p>
+  <div class="card"><b>🧊 Es mencair</b><div class="grid-2 mt-2"><input id="s33-ice-before" type="text" placeholder="Sebelum..."><input id="s33-ice-after" type="text" placeholder="Sesudah..."></div><select id="s33-ice-type" style="margin-top:8px"><option value="">Jenis perubahan...</option><option value="fisika">Fisika</option><option value="kimia">Kimia</option></select></div>
+  <div class="card"><b>📄🔥 Kertas dibakar</b><div class="grid-2 mt-2"><input id="s33-burn-before" type="text" placeholder="Sebelum..."><input id="s33-burn-after" type="text" placeholder="Sesudah..."></div><select id="s33-burn-type" style="margin-top:8px"><option value="">Jenis perubahan...</option><option value="fisika">Fisika</option><option value="kimia">Kimia</option></select></div>
+  <div class="card"><b>🍃✂️ Daun dipotong</b><div class="grid-2 mt-2"><input id="s33-leaf-before" type="text" placeholder="Sebelum..."><input id="s33-leaf-after" type="text" placeholder="Sesudah..."></div><select id="s33-leaf-type" style="margin-top:8px"><option value="">Jenis perubahan...</option><option value="fisika">Fisika</option><option value="kimia">Kimia</option></select></div>
+  <button class="btn" onclick="saveScreen33()">Simpan Analisis →</button>
+</section>
+
+<section id="screen-34" class="screen lesson" data-lesson="34">
+  <h1>🗺️ Peta Bukti 3 — Fisika & Kimia</h1>
+  <div class="grid-2"><div class="concept-node node1">🧩 Perubahan Fisika<br><small>tidak membentuk zat baru</small></div><div class="concept-node node4">🧪 Perubahan Kimia<br><small>membentuk zat baru</small></div></div>
+  <div class="form-group mt-2"><label>Bukti penting yang ingin kamu ingat</label><textarea id="s34-note" placeholder="Tuliskan perbedaan fisika dan kimia berdasarkan bukti..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s34-note',35)">Simpan Peta Bukti 3 →</button>
+</section>
+
+<section id="screen-35" class="screen lesson" data-lesson="35">
+  <h1>⚖️ Mini Lab 3 — Massa atau Volume?</h1>
+  <p>Dua benda dapat memiliki volume sama tetapi massanya berbeda.</p>
+  <div class="grid-2">
+    <div class="card text-center"><div style="font-size:58px">🪵</div><b>Balok A</b><p class="small">Volume 50 cm³<br>Massa 30 g</p></div>
+    <div class="card text-center"><div style="font-size:58px">🧱</div><b>Balok B</b><p class="small">Volume 50 cm³<br>Massa 390 g</p></div>
+  </div>
+  <p><b>Apa yang dapat disimpulkan?</b></p>
+  <label class="option"><input type="radio" name="s35" value="a">Benda dengan volume sama selalu memiliki massa sama.</label>
+  <label class="option"><input type="radio" name="s35" value="b">Benda dengan volume sama dapat memiliki massa berbeda.</label>
+  <div id="s35-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS35()">Cek Jawaban</button>
+  <button class="btn" id="s35-next" disabled onclick="goLesson(36)">Lanjut →</button>
+</section>
+
+<section id="screen-36" class="screen lesson" data-lesson="36">
+  <h1>📐 Kenalan dengan Massa Jenis</h1>
+  <div class="card card-yellow text-center"><div style="font-size:34px;font-weight:900;color:var(--navy)">ρ = m / V</div><p class="small" style="margin:8px 0 0">ρ = massa jenis • m = massa • V = volume</p></div>
+  <p>Massa jenis menunjukkan massa setiap satuan volume suatu zat. Dua benda dapat sama-sama padat, tetapi memiliki massa jenis berbeda.</p>
+  <div class="card"><b>Satuan yang umum:</b><p class="small" style="margin:6px 0 0">kg/m³ atau g/cm³</p></div>
+  <button class="btn" onclick="goLesson(37)">Ayo Hitung →</button>
+</section>
+
+<section id="screen-37" class="screen lesson" data-lesson="37">
+  <h1>🧮 Coba Hitung Massa Jenis</h1>
+  <div class="card card-blue"><p style="margin:0">Sebuah benda memiliki massa <b>150 g</b> dan volume <b>50 cm³</b>.</p></div>
+  <label>Massa jenis (g/cm³)</label><input type="text" id="s37-answer" inputmode="decimal" placeholder="Masukkan jawaban...">
+  <div id="s37-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS37()">Cek Jawaban</button>
+  <button class="btn" id="s37-next" disabled onclick="goLesson(38)">Lanjut →</button>
+</section>
+
+<section id="screen-38" class="screen lesson" data-lesson="38">
+  <h1>🧪 Mengukur Benda Tak Beraturan</h1>
+  <p>Volume benda tak beraturan dapat diukur dengan melihat kenaikan volume air pada gelas ukur.</p>
+  <div class="grid-2"><div class="card text-center"><div style="font-size:58px">🥛</div><b>Volume awal</b><p>50 mL</p></div><div class="card text-center"><div style="font-size:58px">🥛🪨</div><b>Volume akhir</b><p>80 mL</p></div></div>
+  <p><b>Berapakah volume benda?</b></p>
+  <label class="option"><input type="radio" name="s38" value="10">10 mL</label>
+  <label class="option"><input type="radio" name="s38" value="30">30 mL</label>
+  <label class="option"><input type="radio" name="s38" value="50">50 mL</label>
+  <label class="option"><input type="radio" name="s38" value="80">80 mL</label>
+  <div id="s38-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS38()">Cek Jawaban</button>
+  <button class="btn" id="s38-next" disabled onclick="goLesson(39)">Lanjut →</button>
+</section>
+
+<section id="screen-39" class="screen lesson" data-lesson="39">
+  <h1>🌊 Mengapung, Melayang, Tenggelam</h1>
+  <p>Bandingkan massa jenis benda (ρ benda) dengan massa jenis cairan (ρ cairan).</p>
+  <div class="card"><label>ρ benda &lt; ρ cairan</label><select id="s39-less"><option value="">Pilih...</option><option value="float">Mengapung</option><option value="suspend">Melayang</option><option value="sink">Tenggelam</option></select></div>
+  <div class="card"><label>ρ benda = ρ cairan</label><select id="s39-equal"><option value="">Pilih...</option><option value="float">Mengapung</option><option value="suspend">Melayang</option><option value="sink">Tenggelam</option></select></div>
+  <div class="card"><label>ρ benda &gt; ρ cairan</label><select id="s39-more"><option value="">Pilih...</option><option value="float">Mengapung</option><option value="suspend">Melayang</option><option value="sink">Tenggelam</option></select></div>
+  <div id="s39-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS39()">Cek Pasangan</button>
+  <button class="btn" id="s39-next" disabled onclick="goLesson(40)">Lanjut →</button>
+</section>
+
+<section id="screen-40" class="screen lesson" data-lesson="40">
+  <h1>🔍 Mini Lab 4 — Prediksi Bahan</h1>
+  <p>Sebelum mengamati, buat prediksi. Setelah itu lakukan percobaan aman sesuai arahan guru dan bandingkan hasilnya.</p>
+  <div class="classify-grid">
+    <div class="classify-card"><div class="emoji">🍃</div><b>Daun</b><select id="s40-leaf"><option value="">Prediksi...</option><option>Mengapung</option><option>Melayang</option><option>Tenggelam</option></select></div>
+    <div class="classify-card"><div class="emoji">🪙</div><b>Koin</b><select id="s40-coin"><option value="">Prediksi...</option><option>Mengapung</option><option>Melayang</option><option>Tenggelam</option></select></div>
+    <div class="classify-card"><div class="emoji">🪵</div><b>Kayu</b><select id="s40-wood"><option value="">Prediksi...</option><option>Mengapung</option><option>Melayang</option><option>Tenggelam</option></select></div>
+    <div class="classify-card"><div class="emoji">🧢</div><b>Tutup botol</b><select id="s40-cap"><option value="">Prediksi...</option><option>Mengapung</option><option>Melayang</option><option>Tenggelam</option></select></div>
+  </div>
+  <div class="form-group mt-2"><label>Catatan hasil pengamatan</label><textarea id="s40-note" placeholder="Apa yang sama atau berbeda dari prediksimu?"></textarea></div>
+  <button class="btn" onclick="saveScreen40()">Simpan Hasil →</button>
+</section>
+
+<section id="screen-41" class="screen lesson" data-lesson="41">
+  <h1>🗺️ Peta Bukti 4 — Massa Jenis</h1>
+  <div class="stack">
+    <div class="card row"><div class="emoji-box">⚖️</div><div><b>Massa</b><p class="small" style="margin:3px 0">Jumlah materi pada benda.</p></div></div>
+    <div class="card row"><div class="emoji-box">🥛</div><div><b>Volume</b><p class="small" style="margin:3px 0">Ruang yang ditempati benda.</p></div></div>
+    <div class="card row"><div class="emoji-box">ρ</div><div><b>Massa jenis</b><p class="small" style="margin:3px 0">ρ = m/V.</p></div></div>
+    <div class="card row"><div class="emoji-box">🌊</div><div><b>Perilaku di air</b><p class="small" style="margin:3px 0">Dipengaruhi perbandingan massa jenis.</p></div></div>
+  </div>
+  <div class="form-group"><label>Catatan bukti kelompokmu</label><textarea id="s41-note" placeholder="Tuliskan hal penting dari mini-lab massa jenis..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s41-note',42)">Simpan Peta Bukti 4 →</button>
+</section>
+
+<section id="screen-42" class="screen lesson" data-lesson="42">
+  <h1>🧩 Susun Peta Bukti Sains</h1>
+  <p>Gabungkan empat peta bukti menjadi satu gambaran utuh tentang sains dalam konteks ecoprint.</p>
+  <div class="concept-map">
+    <div class="concept-node node1">1️⃣ Wujud zat<br><small>padat, cair, gas</small></div>
+    <div class="concept-node node2">2️⃣ Model partikel & difusi</div>
+    <div class="concept-node node3">3️⃣ Perubahan wujud & energi</div>
+    <div class="concept-node node4">4️⃣ Fisika-kimia & massa jenis</div>
+  </div>
+  <div class="form-group mt-2"><label>Ringkasan kelompok</label><textarea id="s42-summary" placeholder="Menurut kelompok kami, sains di balik ecoprint meliputi..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s42-summary',43)">Lanjut ke Penjelasan →</button>
+</section>
+
+<section id="screen-43" class="screen lesson" data-lesson="43">
+  <h1>💬 Jelaskan dengan Bukti</h1>
+  <p>Susun penjelasan sederhana dengan pola <b>Claim – Evidence – Reasoning</b>.</p>
+  <div class="form-group"><label>Claim — Apa yang dapat kamu katakan?</label><textarea id="s43-claim" placeholder="Contoh: Proses ecoprint melibatkan beberapa perubahan zat..."></textarea></div>
+  <div class="form-group"><label>Evidence — Bukti apa yang mendukung?</label><textarea id="s43-evidence" placeholder="Bukti dari mini-lab atau pengamatan..."></textarea></div>
+  <div class="form-group"><label>Reasoning — Konsep IPA apa yang menjelaskan?</label><textarea id="s43-reason" placeholder="Hubungkan bukti dengan konsep IPA..."></textarea></div>
+  <button class="btn" onclick="saveScreen43()">Simpan Penjelasan →</button>
+</section>
+
+<section id="screen-44" class="screen lesson" data-lesson="44">
+  <h1>👥 Presentasi Peta Bukti Sains</h1>
+  <p>Gunakan peta bukti untuk menjelaskan temuan kelompokmu kepada teman-teman dan guru.</p>
+  <div class="card card-yellow"><b>Yang perlu disampaikan:</b><div class="stack" style="margin-top:10px"><span>✅ Fenomena yang diamati</span><span>✅ Konsep IPA yang terkait</span><span>✅ Bukti dari mini-lab</span><span>✅ Kesimpulan kelompok</span></div></div>
+  <div class="card"><b>⏱️ Durasi saran</b><p class="small" style="margin:5px 0 0">3–5 menit per kelompok.</p></div>
+  <div class="form-group"><label>Catatan setelah presentasi</label><textarea id="s44-note" placeholder="Masukan dari teman/guru atau hal yang ingin diperbaiki..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s44-note',45)">Selesai Presentasi →</button>
+</section>
+
+<section id="screen-45" class="screen lesson" data-lesson="45">
+  <h1>🎯 Cek Target Belajarku</h1>
+  <p>Lihat kembali targetmu dari Pertemuan 1. Nilai perkembanganmu dengan jujur.</p>
+  <div class="stack">
+    <div class="card"><b>Memahami wujud zat dan sifatnya</b><select id="s45-t1" style="margin-top:8px"><option value="">Pilih...</option><option>Tercapai</option><option>Cukup</option><option>Belum</option></select></div>
+    <div class="card"><b>Menjelaskan model partikel & difusi</b><select id="s45-t2" style="margin-top:8px"><option value="">Pilih...</option><option>Tercapai</option><option>Cukup</option><option>Belum</option></select></div>
+    <div class="card"><b>Membedakan perubahan fisika & kimia</b><select id="s45-t3" style="margin-top:8px"><option value="">Pilih...</option><option>Tercapai</option><option>Cukup</option><option>Belum</option></select></div>
+    <div class="card"><b>Memahami massa jenis & perilaku benda di air</b><select id="s45-t4" style="margin-top:8px"><option value="">Pilih...</option><option>Tercapai</option><option>Cukup</option><option>Belum</option></select></div>
+  </div>
+  <button class="btn" onclick="saveScreen45()">Simpan Penilaian Diri →</button>
+</section>
+
+<section id="screen-46" class="screen lesson" data-lesson="46">
+  <h1>💡 Refleksi — Keep & Improve</h1>
+  <div class="grid-2">
+    <div class="card card-soft"><h2 style="color:var(--primary-dark)">👍 KEEP</h2><p class="small">Apa yang akan kamu pertahankan?</p><textarea id="s46-keep" placeholder="Strategi belajar, kerja sama, kebiasaan baik..."></textarea></div>
+    <div class="card card-yellow"><h2 style="color:#E65100">🛠️ IMPROVE</h2><p class="small">Apa yang perlu kamu perbaiki?</p><textarea id="s46-improve" placeholder="Kesulitan, kesalahan, strategi baru..."></textarea></div>
+  </div>
+  <button class="btn" onclick="saveScreen46()">Simpan Refleksi →</button>
+</section>
+
+<section id="screen-47" class="screen lesson" data-lesson="47">
+  <div class="text-center">
+    <div style="font-size:78px">🏆</div>
+    <h1>Siklus 1 Selesai!</h1>
+    <p>Kamu sudah membangun pemahaman IPA melalui fenomena ecoprint dan mengumpulkan bukti melalui mini-lab.</p>
+  </div>
+  <div class="card card-yellow"><b>Yang sudah dipelajari:</b><div class="stack" style="margin-top:10px"><span>✅ Wujud zat & sifat zat</span><span>✅ Model partikel & difusi</span><span>✅ Perubahan wujud & energi</span><span>✅ Perubahan fisika & kimia</span><span>✅ Massa jenis & perilaku benda di air</span></div></div>
+  <p class="text-center"><b>Selanjutnya:</b> Pertemuan 3 — Rancang dengan Sains.</p>
+  <button class="btn btn-blue" onclick="finishMeeting2()">Selesai Pertemuan 2 ✓</button>
+</section>
+
+
+<!-- PERTEMUAN 3: LEARNING SCREEN 48-65 -->
+<section id="screen-48" class="screen lesson" data-lesson="48">
+  <div class="text-center">
+    <div class="hero-emoji">🌿👜</div>
+    <span class="pill">Siklus 2 • Gunakan Sainsnya</span>
+    <h1 style="margin-top:10px">Tantangan Baru!</h1>
+  </div>
+  <div class="card card-yellow">
+    <p style="color:var(--text);margin:0"><b>Sekolah Peduli Lingkungan</b> membutuhkan rancangan totebag ecoprint bertema alam. Pada Pertemuan 3, kelompokmu belum praktik. Kalian akan <b>merancang produk dan keputusan ilmiahnya</b> terlebih dahulu.</p>
+  </div>
+  <div class="grid-3">
+    <div class="card text-center" style="padding:12px"><div style="font-size:30px">🎯</div><small>Tentukan target</small></div>
+    <div class="card text-center" style="padding:12px"><div style="font-size:30px">📝</div><small>Buat blueprint</small></div>
+    <div class="card text-center" style="padding:12px"><div style="font-size:30px">🧠</div><small>Gunakan IPA</small></div>
+  </div>
+  <button class="btn btn-yellow" onclick="goLesson(49)">Terima Tantangan →</button>
+</section>
+
+<section id="screen-49" class="screen lesson" data-lesson="49">
+  <h1>🎯 Misi Kelompokmu</h1>
+  <div class="card card-soft">
+    <h2 style="margin-top:0;color:var(--navy)">Rancang totebag ecoprint yang dapat dipertanggungjawabkan secara ilmiah.</h2>
+    <p style="color:var(--text)">Produk baru akan dibuat pada Pertemuan 4. Hari ini kelompokmu fokus pada desain, alasan pemilihan bahan, pembagian tugas, jadwal, dan strategi.</p>
+  </div>
+  <div class="stack">
+    <div class="card" style="margin:0">✅ Motif dirancang jelas dan tidak saling menutupi berlebihan.</div>
+    <div class="card" style="margin:0">✅ Daun dipilih dengan alasan, bukan hanya karena menarik.</div>
+    <div class="card" style="margin:0">✅ Langkah kerja menggunakan teknik <b>steam + mirroring</b>.</div>
+    <div class="card" style="margin:0">✅ Setiap keputusan dihubungkan dengan konsep IPA.</div>
+  </div>
+  <button class="btn" onclick="goLesson(50)">Lanjut →</button>
+</section>
+
+<section id="screen-50" class="screen lesson" data-lesson="50">
+  <h1>🧠 Ingat Kembali Siklus 1</h1>
+  <p>Peta Bukti Sains dari Pertemuan 1–2 menjadi bekal untuk merancang produk.</p>
+  <div class="grid-2">
+    <div class="card card-blue text-center"><div style="font-size:34px">🧊💧☁️</div><b>Wujud Zat</b><p class="small">Padat, cair, gas</p></div>
+    <div class="card card-soft text-center"><div style="font-size:34px">🔵🔵🔵</div><b>Model Partikel</b><p class="small">Susunan dan gerak</p></div>
+    <div class="card" style="background:#F3E5F5;text-align:center"><div style="font-size:34px">🟣➡️</div><b>Difusi</b><p class="small">Perpindahan partikel</p></div>
+    <div class="card card-yellow text-center"><div style="font-size:34px">💨💧</div><b>Perubahan Wujud</b><p class="small">Menguap & mengembun</p></div>
+    <div class="card" style="background:#FFF3E0;text-align:center"><div style="font-size:34px">✂️🧪</div><b>Fisika & Kimia</b><p class="small">Sebelum–sesudah–bukti</p></div>
+    <div class="card" style="background:#E8F5E9;text-align:center"><div style="font-size:34px">⚖️</div><b>Massa Jenis</b><p class="small">Massa dan volume</p></div>
+  </div>
+  <button class="btn" onclick="goLesson(51)">Gunakan Bekal Sains →</button>
+</section>
+
+<section id="screen-51" class="screen lesson" data-lesson="51">
+  <h1>📋 Apa Target Produkmu?</h1>
+  <p>Pilih semua target yang ingin dicapai kelompokmu.</p>
+  <div class="card" id="s51-targets">
+    <label class="check-item"><input type="checkbox" id="s51-t1"><span>🌿 Motif daun dapat dikenali dengan jelas.</span></label>
+    <label class="check-item"><input type="checkbox" id="s51-t2"><span>🎨 Warna hasil ecoprint tampak pada totebag.</span></label>
+    <label class="check-item"><input type="checkbox" id="s51-t3"><span>⚙️ Proses direncanakan sesuai teknik steam + mirroring.</span></label>
+    <label class="check-item"><input type="checkbox" id="s51-t4"><span>💡 Kelompok mampu menjelaskan minimal tiga fenomena IPA.</span></label>
+  </div>
+  <div class="form-group"><label>Target tambahan kelompok (opsional)</label><textarea id="s51-extra" placeholder="Contoh: pembagian tugas lebih tertib..."></textarea></div>
+  <button class="btn" onclick="saveScreen51()">Simpan Target →</button>
+</section>
+
+<section id="screen-52" class="screen lesson" data-lesson="52">
+  <h1>👜 Kenali Totebagmu</h1>
+  <div class="card card-soft text-center"><div style="font-size:74px">👜</div><h2 style="color:var(--navy)">Totebag putih katun/blacu</h2></div>
+  <div class="grid-2">
+    <div class="card"><b>🧱 Wujud</b><p class="small">Padat; bentuk dan volume relatif tetap.</p></div>
+    <div class="card"><b>🧵 Bahan</b><p class="small">Tersusun dari serat tekstil yang dapat menerima warna/pigmen.</p></div>
+    <div class="card"><b>🤲 Sifat</b><p class="small">Dapat dilipat, digulung, dan dibentuk tanpa menjadi zat baru.</p></div>
+    <div class="card"><b>🔎 Permukaan</b><p class="small">Serat menjadi media tempat warna/pigmen terlihat setelah proses.</p></div>
+  </div>
+  <div class="form-group"><label>Mengapa totebag cocok digunakan sebagai media ecoprint?</label><textarea id="s52-reason" placeholder="Tuliskan pendapatmu..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s52-reason',53)">Lanjut →</button>
+</section>
+
+<section id="screen-53" class="screen lesson" data-lesson="53">
+  <h1>🌿 Kenali Daunmu</h1>
+  <p>Daun berbeda memiliki bentuk, ukuran, permukaan, tulang daun, kondisi, serta kandungan pigmen yang berbeda.</p>
+  <div class="grid-2">
+    <div class="card text-center"><div style="font-size:42px">🌿</div><b>Bentuk</b><p class="small">Lebar, lonjong, menjari, kecil</p></div>
+    <div class="card text-center"><div style="font-size:42px">🍃</div><b>Permukaan</b><p class="small">Halus, agak kasar, tebal, tipis</p></div>
+    <div class="card text-center"><div style="font-size:42px">🍂</div><b>Kondisi</b><p class="small">Segar, agak layu, kering</p></div>
+    <div class="card text-center"><div style="font-size:42px">🎨</div><b>Pigmen</b><p class="small">Warna alami tumbuhan dapat berbeda.</p></div>
+  </div>
+  <div class="form-group"><label>Ciri daun seperti apa yang menurut kelompokmu cocok untuk motif totebag?</label><textarea id="s53-note" placeholder="Tuliskan ciri dan alasannya..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s53-note',54)">Lanjut →</button>
+</section>
+
+<section id="screen-54" class="screen lesson" data-lesson="54">
+  <h1>🎨 Mengapa Daun Bisa Memberi Warna?</h1>
+  <div class="card card-yellow">
+    <p style="color:var(--text);margin:0">Daun mengandung pigmen dan senyawa alami. Dalam proses ecoprint, sebagian zat dari jaringan tumbuhan dapat berpindah menuju media tekstil. Hasilnya dipengaruhi oleh kontak daun–kain, perlakuan panas, tekanan, kondisi daun, serta bahan yang digunakan.</p>
+  </div>
+  <div class="card text-center"><div style="font-size:34px">🌿 ➡️ 🟢🟣🟠 ➡️ 🧵</div><p class="small" style="margin-top:10px">Daun → pigmen/senyawa tumbuhan → serat totebag</p></div>
+  <div class="form-group"><label>Faktor apa saja yang menurutmu dapat memengaruhi hasil warna pada totebag?</label><textarea id="s54-factor" placeholder="Contoh: jenis daun, kondisi daun, kontak dengan kain..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s54-factor',55)">Lanjut →</button>
+</section>
+
+<section id="screen-55" class="screen lesson" data-lesson="55">
+  <h1>🔎 Pilih Daun dengan Alasan</h1>
+  <p>Pilih <b>2–3 jenis daun</b> yang ingin digunakan pada rancangan kelompok.</p>
+  <div class="card" id="s55-leaves">
+    <label class="check-item"><input type="checkbox" id="s55-leaf1" value="Daun jati"><span>🌿 Daun jati</span></label>
+    <label class="check-item"><input type="checkbox" id="s55-leaf2" value="Daun ketapang"><span>🍂 Daun ketapang</span></label>
+    <label class="check-item"><input type="checkbox" id="s55-leaf3" value="Daun sirih"><span>🍃 Daun sirih</span></label>
+    <label class="check-item"><input type="checkbox" id="s55-leaf4" value="Daun jarak"><span>🌱 Daun jarak</span></label>
+    <label class="check-item"><input type="checkbox" id="s55-leaf5" value="Daun lain"><span>🌾 Daun lain yang tersedia</span></label>
+  </div>
+  <div class="form-group"><label>Alasan ilmiah pemilihan daun</label><textarea id="s55-reason" placeholder="Jelaskan berdasarkan bentuk, ukuran, kondisi, permukaan, atau informasi warna/pigmen yang kalian miliki."></textarea></div>
+  <button class="btn" onclick="saveScreen55()">Simpan Pilihan →</button>
+</section>
+
+<section id="screen-56" class="screen lesson" data-lesson="56">
+  <h1>✏️ Rancang Pola Totebagmu</h1>
+  <p>Ketuk setiap kotak untuk mengganti simbol daun/bunga. Ini hanya <b>sketsa digital sederhana</b>, bukan praktik.</p>
+  <div class="card card-yellow text-center">
+    <div style="font-size:18px;font-weight:800;color:var(--navy)">👜 Area Motif Totebag</div>
+    <div class="design-grid" id="s56-grid">
+      <button type="button" class="design-cell" data-i="0" onclick="cyclePatternCell(this)"></button>
+      <button type="button" class="design-cell" data-i="1" onclick="cyclePatternCell(this)"></button>
+      <button type="button" class="design-cell" data-i="2" onclick="cyclePatternCell(this)"></button>
+      <button type="button" class="design-cell" data-i="3" onclick="cyclePatternCell(this)"></button>
+      <button type="button" class="design-cell" data-i="4" onclick="cyclePatternCell(this)"></button>
+      <button type="button" class="design-cell" data-i="5" onclick="cyclePatternCell(this)"></button>
+      <button type="button" class="design-cell" data-i="6" onclick="cyclePatternCell(this)"></button>
+      <button type="button" class="design-cell" data-i="7" onclick="cyclePatternCell(this)"></button>
+      <button type="button" class="design-cell" data-i="8" onclick="cyclePatternCell(this)"></button>
+    </div>
+    <input type="hidden" id="s56-pattern">
+  </div>
+  <div class="form-group"><label>Mengapa kamu memilih susunan pola tersebut?</label><textarea id="s56-reason" placeholder="Tuliskan alasan desainmu..."></textarea></div>
+  <button class="btn" onclick="saveScreen56()">Simpan Rancangan →</button>
+</section>
+
+<section id="screen-57" class="screen lesson" data-lesson="57">
+  <h1>💡 Pertimbangan Ilmiah di Balik Pola</h1>
+  <p>Pilih pertimbangan yang digunakan kelompokmu.</p>
+  <div class="card">
+    <label class="check-item"><input type="checkbox" id="s57-c1"><span>📏 Ukuran dan bentuk daun agar motif mudah dikenali.</span></label>
+    <label class="check-item"><input type="checkbox" id="s57-c2"><span>🎨 Informasi warna/pigmen yang diharapkan.</span></label>
+    <label class="check-item"><input type="checkbox" id="s57-c3"><span>🧩 Jarak antardaun agar tidak terlalu bertumpuk.</span></label>
+    <label class="check-item"><input type="checkbox" id="s57-c4"><span>🔥 Posisi daun agar mendapat kontak, tekanan, dan pemanasan yang relatif merata saat diproses nanti.</span></label>
+  </div>
+  <div class="form-group"><label>Kesimpulan pertimbangan kelompok</label><textarea id="s57-note" placeholder="Jelaskan hubungan desain dan konsep IPA..."></textarea></div>
+  <button class="btn" onclick="saveScreen57()">Lanjut →</button>
+</section>
+
+<section id="screen-58" class="screen lesson" data-lesson="58">
+  <h1>🪞 Kenali Teknik Mirroring</h1>
+  <div class="card card-blue"><p style="color:var(--text);margin:0"><b>Mirroring</b> digunakan untuk menempatkan daun pada satu sisi lalu menutup/melipat media sehingga posisi daun tetap terjaga selama proses berikutnya.</p></div>
+  <div class="stack">
+    <div class="status-line"><div class="number-box">1</div><div><b>🌿 Susun daun</b><p class="small">Letakkan daun sesuai blueprint pada area motif.</p></div></div>
+    <div class="status-line"><div class="number-box">2</div><div><b>👜 Tutup/lipat media</b><p class="small">Tutup dengan bagian totebag/lapisan kain sesuai rancangan.</p></div></div>
+    <div class="status-line"><div class="number-box">3</div><div><b>📌 Jaga posisi</b><p class="small">Pastikan daun tidak bergeser sebelum digulung.</p></div></div>
+  </div>
+  <div class="form-group"><label>Apa keuntungan mirroring dibanding menata daun tanpa perencanaan?</label><textarea id="s58-answer" placeholder="Tuliskan jawabanmu..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s58-answer',59)">Lanjut →</button>
+</section>
+
+<section id="screen-59" class="screen lesson" data-lesson="59">
+  <h1>⚙️ Rencanakan Langkah Kerja</h1>
+  <p>Beri nomor <b>1–8</b> sesuai urutan yang benar. Ini masih tahap perencanaan.</p>
+  <div class="card" id="s59-steps">
+    <div class="form-group"><label>🧊 Pendinginan</label><select id="s59-cool" data-answer="6"><option value="">Pilih nomor</option></select></div>
+    <div class="form-group"><label>🧴 Persiapan totebag/perlakuan awal</label><select id="s59-prep" data-answer="1"><option value="">Pilih nomor</option></select></div>
+    <div class="form-group"><label>🌿 Penataan daun sesuai desain</label><select id="s59-leaf" data-answer="2"><option value="">Pilih nomor</option></select></div>
+    <div class="form-group"><label>🪞 Mirroring / menutup media</label><select id="s59-mirror" data-answer="3"><option value="">Pilih nomor</option></select></div>
+    <div class="form-group"><label>🧻 Penggulungan dan pengikatan</label><select id="s59-roll" data-answer="4"><option value="">Pilih nomor</option></select></div>
+    <div class="form-group"><label>♨️ Pengukusan (steam)</label><select id="s59-steam" data-answer="5"><option value="">Pilih nomor</option></select></div>
+    <div class="form-group"><label>🎁 Pembukaan hasil</label><select id="s59-open" data-answer="7"><option value="">Pilih nomor</option></select></div>
+    <div class="form-group"><label>🔬 Analisis hasil & bukti IPA</label><select id="s59-analysis" data-answer="8"><option value="">Pilih nomor</option></select></div>
+  </div>
+  <div id="s59-feedback" class="feedback"></div>
+  <button class="btn" onclick="checkScreen59()">Cek Urutan</button>
+  <button class="btn btn-blue" id="s59-next" disabled onclick="goLesson(60)">Lanjut →</button>
+</section>
+
+<section id="screen-60" class="screen lesson" data-lesson="60">
+  <h1>👥 Pembagian Tugas Kelompok</h1>
+  <p>Tentukan siapa bertanggung jawab pada setiap peran.</p>
+  <div class="card">
+    <div class="form-group"><label>🧭 Koordinator kelompok</label><input type="text" id="s60-r1" placeholder="Nama anggota"></div>
+    <div class="form-group"><label>🌿 Penata motif daun</label><input type="text" id="s60-r2" placeholder="Nama anggota"></div>
+    <div class="form-group"><label>🧰 Penyiap bahan & alat</label><input type="text" id="s60-r3" placeholder="Nama anggota"></div>
+    <div class="form-group"><label>📷 Dokumentasi</label><input type="text" id="s60-r4" placeholder="Nama anggota"></div>
+    <div class="form-group"><label>📋 Pencatat bukti IPA</label><input type="text" id="s60-r5" placeholder="Nama anggota"></div>
+    <div class="form-group"><label>⏱️ Penjaga waktu</label><input type="text" id="s60-r6" placeholder="Nama anggota"></div>
+  </div>
+  <button class="btn" onclick="saveRequiredMany(['s60-r1','s60-r2','s60-r3','s60-r4','s60-r5','s60-r6'],61,'Lengkapi semua pembagian tugas.')">Simpan Pembagian Tugas →</button>
+</section>
+
+<section id="screen-61" class="screen lesson" data-lesson="61">
+  <h1>🗓️ Susun Jadwal Proyek</h1>
+  <p>Tentukan tanggal pelaksanaan dan penanggung jawab untuk setiap kegiatan sebelum hari produksi.</p>
+  <div class="card schedule-card">
+    <table class="project-schedule">
+      <thead>
+        <tr><th>No</th><th>Kegiatan</th><th>Waktu<br>(Pertemuan/Tanggal)</th><th>Penanggung<br>Jawab</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Pengumpulan ide dan pemilihan daun</td><td><input type="date" id="s61-time1" aria-label="Tanggal pengumpulan ide dan pemilihan daun"></td><td><input type="text" id="s61-pic1" placeholder="Nama" aria-label="Penanggung jawab kegiatan 1"></td></tr>
+        <tr><td>2</td><td>Pembuatan desain motif (blueprint)</td><td><input type="date" id="s61-time2" aria-label="Tanggal pembuatan desain motif"></td><td><input type="text" id="s61-pic2" placeholder="Nama" aria-label="Penanggung jawab kegiatan 2"></td></tr>
+        <tr><td>3</td><td>Persiapan bahan dan alat</td><td><input type="date" id="s61-time3" aria-label="Tanggal persiapan bahan dan alat"></td><td><input type="text" id="s61-pic3" placeholder="Nama" aria-label="Penanggung jawab kegiatan 3"></td></tr>
+        <tr><td>4</td><td>Pembagian tugas akhir</td><td><input type="date" id="s61-time4" aria-label="Tanggal pembagian tugas akhir"></td><td><input type="text" id="s61-pic4" placeholder="Nama" aria-label="Penanggung jawab kegiatan 4"></td></tr>
+        <tr><td>5</td><td>Pengecekan ulang desain dan bahan</td><td><input type="date" id="s61-time5" aria-label="Tanggal pengecekan ulang desain dan bahan"></td><td><input type="text" id="s61-pic5" placeholder="Nama" aria-label="Penanggung jawab kegiatan 5"></td></tr>
+        <tr class="production-row"><td>6</td><td>Hari produksi <b>(pertemuan 4)</b></td><td><input type="date" id="s61-time6" aria-label="Tanggal hari produksi"><span class="production-tag">Isi sesuai jadwal Pertemuan 4</span></td><td><input type="text" id="s61-pic6" placeholder="Nama" aria-label="Penanggung jawab kegiatan 6"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="form-group"><label>Mengapa jadwal yang terencana penting dalam proyek?</label><textarea id="s61-note" placeholder="Tuliskan jawabanmu..."></textarea></div>
+  <button class="btn" onclick="saveScreen61()">Simpan Jadwal →</button>
+</section>
+
+<section id="screen-62" class="screen lesson" data-lesson="62">
+  <h1>⚠️ Prediksi Kendala</h1>
+  <p>Pikirkan kemungkinan kendala sebelum praktik dimulai.</p>
+  <div class="card">
+    <div class="form-group"><label>🌿 Daun cepat layu / tidak segar</label><input id="s62-k1" placeholder="Prediksi dampaknya..."></div>
+    <div class="form-group"><label>🎨 Warna daun kurang terlihat</label><input id="s62-k2" placeholder="Prediksi dampaknya..."></div>
+    <div class="form-group"><label>🧩 Motif tidak sesuai rancangan</label><input id="s62-k3" placeholder="Prediksi dampaknya..."></div>
+    <div class="form-group"><label>⏱️ Waktu tidak cukup</label><input id="s62-k4" placeholder="Prediksi dampaknya..."></div>
+    <div class="form-group"><label>👥 Pembagian tugas kurang berjalan</label><input id="s62-k5" placeholder="Prediksi dampaknya..."></div>
+    <div class="form-group"><label>❓ Kendala lain</label><input id="s62-k6" placeholder="Tuliskan jika ada..."></div>
+  </div>
+  <button class="btn" onclick="saveRequiredMany(['s62-k1','s62-k2','s62-k3','s62-k4','s62-k5'],63,'Lengkapi minimal lima prediksi kendala.')">Lanjut ke Strategi →</button>
+</section>
+
+<section id="screen-63" class="screen lesson" data-lesson="63">
+  <h1>🛠️ Strategi Kelompok Kami</h1>
+  <p>Tentukan strategi sebelum masalah benar-benar terjadi.</p>
+  <div class="card">
+    <div class="form-group"><label>🌿 Jika daun kurang segar...</label><input id="s63-s1" placeholder="Strategi kami..."></div>
+    <div class="form-group"><label>🎨 Jika warna diperkirakan kurang terlihat...</label><input id="s63-s2" placeholder="Strategi kami..."></div>
+    <div class="form-group"><label>🧩 Jika motif berisiko bergeser...</label><input id="s63-s3" placeholder="Strategi kami..."></div>
+    <div class="form-group"><label>⏱️ Jika waktu terbatas...</label><input id="s63-s4" placeholder="Strategi kami..."></div>
+    <div class="form-group"><label>👥 Jika tugas tidak merata...</label><input id="s63-s5" placeholder="Strategi kami..."></div>
+  </div>
+  <button class="btn" onclick="saveRequiredMany(['s63-s1','s63-s2','s63-s3','s63-s4','s63-s5'],64,'Lengkapi semua strategi kelompok.')">Simpan Strategi →</button>
+</section>
+
+<section id="screen-64" class="screen lesson" data-lesson="64">
+  <h1>📐 Blueprint Totebag Ecoprint</h1>
+  <p>Ringkasan otomatis rancangan kelompokmu sebelum praktik pada Pertemuan 4.</p>
+  <div class="card card-yellow">
+    <div class="text-center" style="font-size:52px">👜</div>
+    <h2 style="text-align:center;color:var(--navy)">Blueprint Kelompok Kami</h2>
+    <div class="status-line"><div>🌿</div><div><b>Daun pilihan</b><p id="bp-leaves" class="small">-</p></div></div>
+    <div class="status-line"><div>🎨</div><div><b>Alasan pemilihan</b><p id="bp-leafreason" class="small">-</p></div></div>
+    <div class="status-line"><div>🧩</div><div><b>Pola digital</b><p id="bp-pattern" class="small">-</p></div></div>
+    <div class="status-line"><div>🪞</div><div><b>Teknik</b><p class="small">Steam + mirroring</p></div></div>
+    <div class="status-line"><div>👥</div><div><b>Pembagian tugas</b><p id="bp-roles" class="small">-</p></div></div>
+    <div class="status-line"><div>🛠️</div><div><b>Strategi utama</b><p id="bp-strategy" class="small">-</p></div></div>
+  </div>
+  <div class="form-group"><label>Catatan tambahan untuk hari produksi</label><textarea id="s64-note" placeholder="Catatan penting kelompok..."></textarea></div>
+  <button class="btn" onclick="saveAndNextOptional('s64-note',65)">Final Design Check →</button>
+</section>
+
+<section id="screen-65" class="screen lesson" data-lesson="65">
+  <h1>✅ Final Design Check</h1>
+  <p>Cek kembali apakah rancangan kelompok sudah siap sebelum masuk ke tahap produksi pada Pertemuan 4.</p>
+  <div class="card" id="s65-checklist">
+    <div class="status-line"><span id="s65-i1">⏳</span><span>Target produk sudah ditentukan.</span></div>
+    <div class="status-line"><span id="s65-i2">⏳</span><span>Daun sudah dipilih dan memiliki alasan.</span></div>
+    <div class="status-line"><span id="s65-i3">⏳</span><span>Pola totebag sudah dirancang.</span></div>
+    <div class="status-line"><span id="s65-i4">⏳</span><span>Teknik steam + mirroring sudah dipahami.</span></div>
+    <div class="status-line"><span id="s65-i5">⏳</span><span>Pembagian tugas dan jadwal sudah disusun.</span></div>
+    <div class="status-line"><span id="s65-i6">⏳</span><span>Kendala dan strategi sudah dipikirkan.</span></div>
+  </div>
+  <div id="s65-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="finishMeeting3()">💾 Simpan Blueprint & Selesai Pertemuan 3</button>
+</section>
+
+
+<!-- PERTEMUAN 4: LEARNING SCREEN 66-93 -->
+<section id="screen-66" class="screen lesson" data-lesson="66">
+  <span class="meeting4-badge">Pertemuan 4 • Gunakan Sainsnya</span>
+  <h1>👜 Hari Produksi</h1>
+  <p>Hari ini kelompokmu akan mewujudkan blueprint menjadi totebag ecoprint dengan teknik <b>steam + mirroring</b>.</p>
+  <div class="card card-yellow">
+    <h2>📐 Blueprint Kelompokmu</h2>
+    <div class="status-line"><span>🌿</span><div><b>Daun pilihan</b><p id="m4-bp-leaves" class="small">-</p></div></div>
+    <div class="status-line"><span>🎨</span><div><b>Pola</b><p id="m4-bp-pattern" class="small">-</p></div></div>
+    <div class="status-line"><span>👥</span><div><b>Pembagian tugas</b><p id="m4-bp-roles" class="small">-</p></div></div>
+    <div class="status-line"><span>🛠️</span><div><b>Strategi utama</b><p id="m4-bp-strategy" class="small">-</p></div></div>
+  </div>
+  <label class="check-item"><input type="checkbox" id="s66-ready"> <span>Kelompok kami sudah membaca kembali blueprint dan siap mengikuti prosedur.</span></label>
+  <button class="btn" onclick="saveCheckAndNext('s66-ready',67,'Centang kesiapan kelompok terlebih dahulu.')">Mulai Hari Produksi →</button>
+</section>
+
+<section id="screen-67" class="screen lesson" data-lesson="67">
+  <h1>🛡️ Safety Check</h1>
+  <p>Keselamatan kerja lebih penting daripada kecepatan. Bagian panas dilakukan dengan pengawasan guru.</p>
+  <div class="card">
+    <label class="safety-item"><input type="checkbox" id="s67-a"><span>🧤 Menggunakan perlindungan yang sesuai saat menangani bagian panas.</span></label>
+    <label class="safety-item"><input type="checkbox" id="s67-b"><span>🧹 Area kerja bersih, kering, dan tidak licin.</span></label>
+    <label class="safety-item"><input type="checkbox" id="s67-c"><span>♨️ Pengukus hanya digunakan dengan arahan/pengawasan guru.</span></label>
+    <label class="safety-item"><input type="checkbox" id="s67-d"><span>👥 Setiap anggota mengetahui tugasnya.</span></label>
+    <label class="safety-item"><input type="checkbox" id="s67-e"><span>📱 Dokumentasi dilakukan tanpa mengganggu keselamatan kerja.</span></label>
+  </div>
+  <button class="btn" onclick="saveChecksAndNext(['s67-a','s67-b','s67-c','s67-d','s67-e'],68,'Lengkapi semua Safety Check.')">Semua Aman, Lanjut →</button>
+</section>
+
+<section id="screen-68" class="screen lesson" data-lesson="68">
+  <h1>🧺 Siapkan Totebag</h1>
+  <p>Gunakan totebag putih berbahan katun/blacu. Perlakuan awal atau mordant dilakukan sesuai prosedur yang ditetapkan guru.</p>
+  <div class="grid-2">
+    <div class="card text-center"><div style="font-size:48px">👜</div><b>Totebag</b><p class="small">Bersih dan siap digunakan</p></div>
+    <div class="card text-center"><div style="font-size:48px">🧪</div><b>Larutan</b><p class="small">Sesuai petunjuk guru</p></div>
+  </div>
+  <div class="card card-blue"><p style="margin:0;color:var(--text)"><b>Catatan sains:</b> pada tahap ini kita dapat menemukan zat padat dan zat cair sebelum proses pengukusan dimulai.</p></div>
+  <div class="form-group"><label>Catatan persiapan kelompok</label><textarea id="s68-note" placeholder="Contoh: totebag sudah bersih, bahan tersedia, perlakuan awal selesai..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s68-note',69)">Lanjut ke Science Checkpoint →</button>
+</section>
+
+<section id="screen-69" class="screen lesson" data-lesson="69">
+  <h1>🔎 Science Checkpoint 1</h1>
+  <h2>Wujud Zat pada Ecoprint</h2>
+  <p>Kelompokkan contoh berikut berdasarkan wujud zatnya.</p>
+  <div class="classify-grid" id="s69-grid">
+    <div class="classify-card"><div class="emoji">👜</div><b>Totebag</b><select id="s69-a" data-answer="padat"><option value="">Pilih</option><option value="padat">Padat</option><option value="cair">Cair</option><option value="gas">Gas</option></select></div>
+    <div class="classify-card"><div class="emoji">🌿</div><b>Daun</b><select id="s69-b" data-answer="padat"><option value="">Pilih</option><option value="padat">Padat</option><option value="cair">Cair</option><option value="gas">Gas</option></select></div>
+    <div class="classify-card"><div class="emoji">💧</div><b>Air/larutan</b><select id="s69-c" data-answer="cair"><option value="">Pilih</option><option value="padat">Padat</option><option value="cair">Cair</option><option value="gas">Gas</option></select></div>
+    <div class="classify-card"><div class="emoji">☁️</div><b>Uap air</b><select id="s69-d" data-answer="gas"><option value="">Pilih</option><option value="padat">Padat</option><option value="cair">Cair</option><option value="gas">Gas</option></select></div>
+  </div>
+  <div id="s69-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS69()">Cek Jawaban</button>
+  <button class="btn" id="s69-next" disabled onclick="goLesson(70)">Lanjut Menata Daun →</button>
+</section>
+
+<section id="screen-70" class="screen lesson" data-lesson="70">
+  <h1>🌿 Tata Daun</h1>
+  <p>Susun daun pada totebag sesuai blueprint. Perhatikan bentuk, ukuran, posisi, dan bagian daun yang akan bersentuhan dengan media.</p>
+  <div class="tote-preview"><div class="bag">👜</div><div id="s70-pattern" style="font-size:32px;letter-spacing:5px">🌿 🍃 🌸</div><small>Ikuti rancangan, bukan sekadar menata secara acak.</small></div>
+  <div class="card">
+    <label class="check-item"><input type="checkbox" id="s70-a"><span>Daun sesuai pilihan pada blueprint.</span></label>
+    <label class="check-item"><input type="checkbox" id="s70-b"><span>Posisi dan arah daun sudah diperiksa.</span></label>
+    <label class="check-item"><input type="checkbox" id="s70-c"><span>Daun tidak terlalu bertumpuk.</span></label>
+  </div>
+  <button class="btn" onclick="saveChecksAndNext(['s70-a','s70-b','s70-c'],71,'Pastikan penataan daun sudah dicek.')">Lanjut ke Mirroring →</button>
+</section>
+
+<section id="screen-71" class="screen lesson" data-lesson="71">
+  <h1>🪞 Mirroring</h1>
+  <p>Tutup atau lipat media sesuai rancangan sehingga posisi daun terjaga dan bentuknya dapat berpindah pada sisi yang diinginkan.</p>
+  <div class="science-flow">
+    <div class="step">🌿<br>Daun ditata</div><div class="arrow">→</div>
+    <div class="step">👜<br>Ditutup/lipat</div><div class="arrow">→</div>
+    <div class="step">📌<br>Posisi dijaga</div>
+  </div>
+  <div class="card card-yellow"><p style="margin:0;color:var(--text)"><b>Ingat:</b> pada tahap ini tujuan utama adalah menjaga kontak dan posisi bahan sebelum penggulungan.</p></div>
+  <div class="form-group"><label>Apakah penataan tetap sesuai blueprint setelah mirroring?</label><select id="s71-check"><option value="">Pilih</option><option value="ya">Ya</option><option value="perbaiki">Perlu diperbaiki lalu dicek ulang</option></select></div>
+  <button class="btn" onclick="saveAndNext('s71-check',72)">Lanjut ke Science Checkpoint →</button>
+</section>
+
+<section id="screen-72" class="screen lesson" data-lesson="72">
+  <h1>🧠 Science Checkpoint 2</h1>
+  <h2>Apakah Melipat Menghasilkan Zat Baru?</h2>
+  <p>Totebag dilipat, digulung, dan bentuknya berubah. Pilih penjelasan yang paling tepat.</p>
+  <label class="option"><input type="radio" name="s72" value="a"><span>A. Terbentuk zat baru sehingga termasuk perubahan kimia.</span></label>
+  <label class="option"><input type="radio" name="s72" value="b"><span>B. Bentuk berubah tanpa terbentuk zat baru sehingga termasuk perubahan fisika.</span></label>
+  <label class="option"><input type="radio" name="s72" value="c"><span>C. Semua perubahan bentuk pasti perubahan kimia.</span></label>
+  <div id="s72-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS72()">Cek Jawaban</button>
+  <button class="btn" id="s72-next" disabled onclick="goLesson(73)">Lanjut Menggulung →</button>
+</section>
+
+<section id="screen-73" class="screen lesson" data-lesson="73">
+  <h1>🧵 Gulung dan Ikat</h1>
+  <p>Gulung totebag dengan rapi dan ikat agar posisi daun tetap stabil selama proses steam.</p>
+  <div class="science-flow"><div class="step">👜<br>Media</div><div class="arrow">→</div><div class="step">🌀<br>Gulung rapat</div><div class="arrow">→</div><div class="step">🧵<br>Ikat stabil</div></div>
+  <div class="card">
+    <label class="check-item"><input type="checkbox" id="s73-a"><span>Gulungan cukup rapat dan rapi.</span></label>
+    <label class="check-item"><input type="checkbox" id="s73-b"><span>Daun tidak bergeser dari posisi utama.</span></label>
+    <label class="check-item"><input type="checkbox" id="s73-c"><span>Ikatan cukup kuat untuk menjaga gulungan.</span></label>
+  </div>
+  <button class="btn" onclick="saveChecksAndNext(['s73-a','s73-b','s73-c'],74,'Periksa kembali gulungan dan ikatan.')">Siap Masuk Steam →</button>
+</section>
+
+<section id="screen-74" class="screen lesson" data-lesson="74">
+  <h1>♨️ Masuk Proses Steam</h1>
+  <p>Gulungan dimasukkan ke pengukus. Tahap panas dilakukan sesuai prosedur dan berada dalam pengawasan guru.</p>
+  <div class="card text-center card-blue"><div style="font-size:72px">♨️</div><h2>Proses Pengukusan</h2><p>Jangan membuka atau menangani alat panas tanpa arahan guru.</p></div>
+  <label class="check-item"><input type="checkbox" id="s74-teacher"><span>Guru sudah memastikan proses steam dapat dimulai dengan aman.</span></label>
+  <div class="form-group"><label>Waktu mulai pengamatan</label><input type="text" id="s74-time" placeholder="Contoh: 10.15"></div>
+  <button class="btn" onclick="saveS74()">Mulai Mengamati Fenomena →</button>
+</section>
+
+<section id="screen-75" class="screen lesson" data-lesson="75">
+  <h1>💨 Science Checkpoint 3</h1>
+  <h2>Air Cair Menjadi Uap</h2>
+  <div class="science-flow"><div class="step">💧<br>Air cair</div><div class="arrow">+ 🔥 →</div><div class="step">☁️<br>Uap air</div></div>
+  <p>Ketika air menerima energi panas, sebagian air berubah wujud menjadi gas.</p>
+  <label class="option"><input type="radio" name="s75" value="a"><span>A. Padat → cair (mencair)</span></label>
+  <label class="option"><input type="radio" name="s75" value="b"><span>B. Cair → gas (menguap)</span></label>
+  <label class="option"><input type="radio" name="s75" value="c"><span>C. Gas → cair (mengembun)</span></label>
+  <div id="s75-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS75()">Cek Jawaban</button>
+  <button class="btn" id="s75-next" disabled onclick="goLesson(76)">Lihat Partikelnya →</button>
+</section>
+
+<section id="screen-76" class="screen lesson" data-lesson="76">
+  <h1>🔬 Lihat Partikelnya</h1>
+  <p>Ketika memperoleh energi, gerak partikel air menjadi lebih cepat. Pada kondisi tertentu, partikel dapat lepas dari fase cair menjadi gas.</p>
+  <div class="grid-2">
+    <div><div class="particle-box" id="m4-liquid-particles"></div><p class="text-center small"><b>💧 Cair</b><br>Partikel berdekatan dan dapat bergeser.</p></div>
+    <div><div class="particle-box" id="m4-gas-particles"></div><p class="text-center small"><b>☁️ Gas</b><br>Partikel lebih renggang dan bergerak bebas.</p></div>
+  </div>
+  <div class="card card-yellow"><p style="margin:0;color:var(--text)">Energi panas membantu menjelaskan perubahan gerak partikel dan perubahan wujud yang kita amati.</p></div>
+  <button class="btn" onclick="goLesson(77)">Lanjut →</button>
+</section>
+
+<section id="screen-77" class="screen lesson" data-lesson="77">
+  <h1>💧 Science Checkpoint 4</h1>
+  <h2>Dari Mana Tetesan Air Berasal?</h2>
+  <p>Uap air yang mengenai permukaan lebih dingin dapat berubah kembali menjadi cair.</p>
+  <div class="science-flow"><div class="step">☁️<br>Uap air</div><div class="arrow">→</div><div class="step">💧<br>Tetes air</div></div>
+  <label class="option"><input type="radio" name="s77" value="a"><span>A. Air muncul dari permukaan tutup tanpa perubahan wujud.</span></label>
+  <label class="option"><input type="radio" name="s77" value="b"><span>B. Uap air mengalami perubahan gas → cair (mengembun).</span></label>
+  <label class="option"><input type="radio" name="s77" value="c"><span>C. Daun berubah menjadi air.</span></label>
+  <div id="s77-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS77()">Cek Jawaban</button>
+  <button class="btn" id="s77-next" disabled onclick="goLesson(78)">Lanjut Mengamati Pigmen →</button>
+</section>
+
+<section id="screen-78" class="screen lesson" data-lesson="78">
+  <h1>🎨 Ke Mana Pigmen Bergerak?</h1>
+  <p>Dalam proses ecoprint, pigmen dan senyawa tumbuhan dapat berpindah dari jaringan daun menuju media tekstil.</p>
+  <div class="science-flow"><div class="step">🌿<br>Jaringan daun</div><div class="arrow">→</div><div class="step">🎨<br>Pigmen/senyawa</div><div class="arrow">→</div><div class="step">🧵<br>Serat totebag</div></div>
+  <div class="card card-blue"><p style="margin:0;color:var(--text)"><b>Hati-hati:</b> perpindahan warna pada ecoprint tidak dijelaskan hanya oleh difusi. Kontak, panas, tekanan, kondisi bahan, dan interaksi dengan serat juga berperan.</p></div>
+  <div class="form-group"><label>Apa bukti yang dapat kamu amati setelah proses nanti?</label><textarea id="s78-evidence" placeholder="Contoh: muncul warna atau pola pada bagian totebag yang bersentuhan dengan daun..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s78-evidence',79)">Lanjut ke Science Checkpoint →</button>
+</section>
+
+<section id="screen-79" class="screen lesson" data-lesson="79">
+  <h1>🧠 Science Checkpoint 5</h1>
+  <h2>Difusi dan Interaksi Zat</h2>
+  <p>Pilih model penjelasan yang paling tepat.</p>
+  <label class="option"><input type="radio" name="s79" value="a"><span>A. Pigmen tetap diam di daun dan tidak ada zat yang berpindah.</span></label>
+  <label class="option"><input type="radio" name="s79" value="b"><span>B. Partikel dapat berpindah/menyebar; pada ecoprint proses ini berlangsung bersama pengaruh kontak, panas, tekanan, dan interaksi bahan.</span></label>
+  <label class="option"><input type="radio" name="s79" value="c"><span>C. Semua warna berpindah hanya karena massa jenis.</span></label>
+  <div id="s79-feedback" class="feedback"></div>
+  <button class="btn btn-blue" onclick="checkS79()">Cek Jawaban</button>
+  <button class="btn" id="s79-next" disabled onclick="goLesson(80)">Monitoring Proyek →</button>
+</section>
+
+<section id="screen-80" class="screen lesson" data-lesson="80">
+  <h1>📋 Monitoring Proyek</h1>
+  <p>Periksa proses dan strategi kelompok sebelum melanjutkan.</p>
+  <div class="card">
+    <div class="form-group"><label>Pola dan posisi daun sesuai blueprint?</label><select id="s80-a"><option value="">Pilih</option><option>Ya</option><option>Perlu penyesuaian</option></select></div>
+    <div class="form-group"><label>Setiap anggota menjalankan tugas?</label><select id="s80-b"><option value="">Pilih</option><option>Ya</option><option>Belum merata</option></select></div>
+    <div class="form-group"><label>Langkah kerja sesuai prosedur?</label><select id="s80-c"><option value="">Pilih</option><option>Ya</option><option>Perlu dicek ulang</option></select></div>
+    <div class="form-group"><label>Ada kendala?</label><select id="s80-d"><option value="">Pilih</option><option>Tidak</option><option>Ada</option></select></div>
+    <div class="form-group"><label>Jika ada kendala, strategi apa yang dilakukan?</label><textarea id="s80-strategy" placeholder="Tuliskan strategi perbaikan atau tulis 'tidak ada kendala'."></textarea></div>
+  </div>
+  <button class="btn" onclick="saveRequiredMany(['s80-a','s80-b','s80-c','s80-d','s80-strategy'],81,'Lengkapi monitoring proyek.')">Simpan Monitoring →</button>
+</section>
+
+<section id="screen-81" class="screen lesson" data-lesson="81">
+  <h1>🎁 Buka Totebagmu!</h1>
+  <p>Setelah proses selesai dan gulungan sudah cukup dingin serta aman, buka perlahan sesuai arahan guru.</p>
+  <div class="science-flow"><div class="step">🧵<br>Lepas ikatan</div><div class="arrow">→</div><div class="step">🌀<br>Buka gulungan</div><div class="arrow">→</div><div class="step">👜<br>Amati hasil</div></div>
+  <div class="photo-upload">
+    <label for="s81-photo">📷 Ambil / Pilih Foto Hasil Totebag</label><input id="s81-photo" type="file" accept="image/*" onchange="previewM4Photo(this)">
+    <img id="s81-preview" class="photo-preview" alt="Preview hasil totebag">
+  </div>
+  <div class="form-group" style="margin-top:12px"><label>Kesan pertama terhadap hasil</label><textarea id="s81-note" placeholder="Apa yang langsung kamu amati dari warna dan motifnya?"></textarea></div>
+  <button class="btn" onclick="saveScreen81()">Simpan Hasil →</button>
+</section>
+
+<section id="screen-82" class="screen lesson" data-lesson="82">
+  <h1>🔄 Sebelum vs Sesudah</h1>
+  <p>Bandingkan blueprint dengan totebag hasil produksi.</p>
+  <div class="grid-2">
+    <div class="card text-center"><b>Blueprint</b><div style="font-size:52px;margin:10px">👜</div><p id="s82-blueprint" class="small">-</p></div>
+    <div class="card text-center"><b>Hasil</b><div style="font-size:52px;margin:10px">👜🎨</div><p class="small">Amati foto hasil kelompokmu.</p></div>
+  </div>
+  <div class="form-group"><label>Apa yang berubah?</label><textarea id="s82-change" placeholder="Warna, pola, posisi, kondisi bahan..."></textarea></div>
+  <div class="form-group"><label>Apa yang tetap / sesuai rancangan?</label><textarea id="s82-same" placeholder="Bagian yang sesuai dengan blueprint..."></textarea></div>
+  <button class="btn" onclick="saveRequiredMany(['s82-change','s82-same'],83,'Lengkapi perbandingan sebelum dan sesudah.')">Bedah Sainsnya →</button>
+</section>
+
+<section id="screen-83" class="screen lesson" data-lesson="83">
+  <h1>🔬 Bedah Sains Totebagmu</h1>
+  <p>Hubungkan fenomena yang kamu amati dengan konsep IPA dan bukti dari prosesmu.</p>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th>Fenomena</th><th>Konsep IPA</th><th>Bukti</th></tr></thead>
+      <tbody>
+        <tr><td>Air menjadi uap</td><td><select id="s83-c1"><option value="">Pilih</option><option>Perubahan wujud</option><option>Perubahan kimia</option></select></td><td><input id="s83-e1" placeholder="Bukti..."></td></tr>
+        <tr><td>Uap menjadi tetesan</td><td><select id="s83-c2"><option value="">Pilih</option><option>Perubahan wujud</option><option>Massa jenis</option></select></td><td><input id="s83-e2" placeholder="Bukti..."></td></tr>
+        <tr><td>Totebag dilipat/digulung</td><td><select id="s83-c3"><option value="">Pilih</option><option>Perubahan fisika</option><option>Perubahan kimia</option></select></td><td><input id="s83-e3" placeholder="Bukti..."></td></tr>
+        <tr><td>Warna/pigmen muncul pada totebag</td><td><select id="s83-c4"><option value="">Pilih</option><option>Perpindahan partikel & interaksi zat</option><option>Massa jenis saja</option></select></td><td><input id="s83-e4" placeholder="Bukti..."></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <button class="btn" onclick="saveRequiredMany(['s83-c1','s83-e1','s83-c2','s83-e2','s83-c3','s83-e3','s83-c4','s83-e4'],84,'Lengkapi seluruh tabel Bedah Sains.')">Lanjut Menilai Hasil →</button>
+</section>
+
+<section id="screen-84" class="screen lesson" data-lesson="84">
+  <h1>🍃 Nilai Kejelasan Motif</h1>
+  <p>Kejelasan motif berarti seberapa mudah bentuk/jejak daun dapat dikenali. Ini berbeda dari kuat-lemahnya warna.</p>
+  <div class="rubric-sample">
+    <div class="rubric-box"><span class="leaf" style="opacity:.18">🍃</span>1<br>Sangat tidak jelas</div>
+    <div class="rubric-box"><span class="leaf" style="opacity:.32">🍃</span>2<br>Kurang jelas</div>
+    <div class="rubric-box"><span class="leaf" style="opacity:.5">🍃</span>3<br>Cukup jelas</div>
+    <div class="rubric-box"><span class="leaf" style="opacity:.75">🍃</span>4<br>Jelas</div>
+    <div class="rubric-box"><span class="leaf">🍃</span>5<br>Sangat jelas</div>
+  </div>
+  <div class="rating-row" id="s84-rating"><label><input type="radio" name="s84" value="1"><span class="rating-chip">1</span></label><label><input type="radio" name="s84" value="2"><span class="rating-chip">2</span></label><label><input type="radio" name="s84" value="3"><span class="rating-chip">3</span></label><label><input type="radio" name="s84" value="4"><span class="rating-chip">4</span></label><label><input type="radio" name="s84" value="5"><span class="rating-chip">5</span></label></div>
+  <div class="form-group"><label>Alasan penilaian</label><textarea id="s84-note" placeholder="Mengapa kamu memberi skor tersebut?"></textarea></div>
+  <button class="btn" onclick="saveRatingScreen('s84','s84-note',85)">Simpan Skor Motif →</button>
+</section>
+
+<section id="screen-85" class="screen lesson" data-lesson="85">
+  <h1>🎨 Nilai Intensitas Warna</h1>
+  <p>Intensitas warna menunjukkan seberapa kuat warna tampak pada totebag. Nilainya tidak harus sama dengan kejelasan motif.</p>
+  <div class="rubric-sample">
+    <div class="rubric-box"><span class="leaf" style="opacity:.15">🌸</span>1<br>Sangat pucat</div>
+    <div class="rubric-box"><span class="leaf" style="opacity:.3">🌸</span>2<br>Pucat</div>
+    <div class="rubric-box"><span class="leaf" style="opacity:.5">🌸</span>3<br>Sedang</div>
+    <div class="rubric-box"><span class="leaf" style="opacity:.75">🌸</span>4<br>Kuat</div>
+    <div class="rubric-box"><span class="leaf">🌸</span>5<br>Sangat kuat</div>
+  </div>
+  <div class="rating-row" id="s85-rating"><label><input type="radio" name="s85" value="1"><span class="rating-chip">1</span></label><label><input type="radio" name="s85" value="2"><span class="rating-chip">2</span></label><label><input type="radio" name="s85" value="3"><span class="rating-chip">3</span></label><label><input type="radio" name="s85" value="4"><span class="rating-chip">4</span></label><label><input type="radio" name="s85" value="5"><span class="rating-chip">5</span></label></div>
+  <div class="form-group"><label>Catatan warna</label><textarea id="s85-note" placeholder="Warna mana yang paling tampak? Apakah merata?"></textarea></div>
+  <button class="btn" onclick="saveRatingScreen('s85','s85-note',86)">Simpan Skor Warna →</button>
+</section>
+
+<section id="screen-86" class="screen lesson" data-lesson="86">
+  <h1>🎯 Apakah Target Tercapai?</h1>
+  <p>Bandingkan hasil akhir dengan target produk yang telah ditetapkan pada Pertemuan 3.</p>
+  <div class="card">
+    <div class="form-group"><label>Motif dapat dikenali</label><select id="s86-a"><option value="">Pilih</option><option>Tercapai</option><option>Sebagian</option><option>Belum</option></select></div>
+    <div class="form-group"><label>Warna cukup terlihat</label><select id="s86-b"><option value="">Pilih</option><option>Tercapai</option><option>Sebagian</option><option>Belum</option></select></div>
+    <div class="form-group"><label>Proses sesuai prosedur dan aman</label><select id="s86-c"><option value="">Pilih</option><option>Tercapai</option><option>Sebagian</option><option>Belum</option></select></div>
+    <div class="form-group"><label>Dapat menjelaskan sains di balik proses</label><select id="s86-d"><option value="">Pilih</option><option>Tercapai</option><option>Sebagian</option><option>Belum</option></select></div>
+  </div>
+  <div class="form-group"><label>Kesimpulan ketercapaian target</label><textarea id="s86-note" placeholder="Menurut kelompok kami..."></textarea></div>
+  <button class="btn" onclick="saveRequiredMany(['s86-a','s86-b','s86-c','s86-d','s86-note'],87,'Lengkapi evaluasi target produk.')">Buat Science Product Card →</button>
+</section>
+
+<section id="screen-87" class="screen lesson" data-lesson="87">
+  <h1>🪪 Science Product Card</h1>
+  <p>Buat identitas ilmiah untuk totebag kelompokmu.</p>
+  <div class="card card-yellow">
+    <div class="form-group"><label>Nama Produk</label><input id="s87-name" placeholder="Contoh: EcoLeaf Tote"></div>
+    <div class="form-group"><label>Daun yang digunakan</label><input id="s87-leaves" readonly></div>
+    <div class="form-group"><label>Teknik</label><input value="Steam + Mirroring" readonly></div>
+    <div class="form-group"><label>Fenomena IPA paling penting</label><textarea id="s87-phenomena" placeholder="Tuliskan minimal 3 fenomena IPA yang ditemukan..."></textarea></div>
+    <div class="form-group"><label>Bukti dari produk/proses</label><textarea id="s87-evidence" placeholder="Apa bukti yang mendukung penjelasanmu?"></textarea></div>
+    <div class="form-group"><label>Keunikan Produk</label><textarea id="s87-unique" placeholder="Apa yang membuat totebag kelompokmu unik?"></textarea></div>
+  </div>
+  <button class="btn" onclick="saveRequiredMany(['s87-name','s87-phenomena','s87-evidence','s87-unique'],88,'Lengkapi Science Product Card.')">Simpan Kartu Produk →</button>
+</section>
+
+<section id="screen-88" class="screen lesson" data-lesson="88">
+  <h1>📖 Cerita Sains Produkku</h1>
+  <p>Susun cerita ilmiah dari awal hingga akhir proses. Gunakan konsep yang sudah dipelajari, bukan hanya menceritakan langkah kerja.</p>
+  <div class="card">
+    <div class="status-line"><span>1️⃣</span><span>Air dipanaskan dan sebagian menguap.</span></div>
+    <div class="status-line"><span>2️⃣</span><span>Uap dapat mengembun menjadi tetesan.</span></div>
+    <div class="status-line"><span>3️⃣</span><span>Pigmen/senyawa tumbuhan berpindah menuju media.</span></div>
+    <div class="status-line"><span>4️⃣</span><span>Terjadi interaksi antara bahan tumbuhan, kondisi proses, dan serat totebag.</span></div>
+    <div class="status-line"><span>5️⃣</span><span>Hasil akhir dianalisis berdasarkan bukti.</span></div>
+  </div>
+  <div class="form-group"><label>Cerita sains kelompokmu</label><textarea id="s88-story" style="min-height:160px" placeholder="Pada awal proses... Kemudian... Bukti yang kami amati... Jadi, kami menyimpulkan..."></textarea></div>
+  <button class="btn" onclick="saveAndNext('s88-story',89)">Siapkan Presentasi →</button>
+</section>
+
+<section id="screen-89" class="screen lesson" data-lesson="89">
+  <h1>🗂️ Susun Presentasi</h1>
+  <p>Siapkan urutan presentasi singkat agar penjelasan kelompok tetap fokus pada sains.</p>
+  <div class="card">
+    <label class="check-item"><input type="checkbox" id="s89-a"><span>📐 Tampilkan blueprint/rancangan awal.</span></label>
+    <label class="check-item"><input type="checkbox" id="s89-b"><span>🛠️ Jelaskan proses pembuatan secara ringkas.</span></label>
+    <label class="check-item"><input type="checkbox" id="s89-c"><span>🔬 Jelaskan minimal 3 konsep/fenomena IPA.</span></label>
+    <label class="check-item"><input type="checkbox" id="s89-d"><span>👜 Tampilkan hasil akhir dan data skor motif/warna.</span></label>
+    <label class="check-item"><input type="checkbox" id="s89-e"><span>💡 Sampaikan tantangan dan cara mengatasinya.</span></label>
+  </div>
+  <div class="form-group"><label>Kalimat pembuka presentasi</label><textarea id="s89-opening" placeholder="Kelompok kami membuat... dan menemukan bahwa..."></textarea></div>
+  <button class="btn" onclick="savePresentationPlan()">Presentasi Siap →</button>
+</section>
+
+<section id="screen-90" class="screen lesson" data-lesson="90">
+  <h1>🗣️ Presentasi Kelompok</h1>
+  <p>Sampaikan produk sebagai <b>hasil penerapan konsep IPA</b>, bukan hanya sebagai karya estetika.</p>
+  <div class="card card-blue">
+    <h2>Yang perlu disampaikan</h2>
+    <div class="status-line"><span>✅</span><span>Rancangan awal</span></div>
+    <div class="status-line"><span>✅</span><span>Proses steam + mirroring</span></div>
+    <div class="status-line"><span>✅</span><span>Fenomena IPA dan bukti</span></div>
+    <div class="status-line"><span>✅</span><span>Hasil produk + skor motif dan warna</span></div>
+    <div class="status-line"><span>✅</span><span>Kendala, solusi, dan pelajaran</span></div>
+  </div>
+  <label class="check-item"><input type="checkbox" id="s90-done"><span>Kelompok kami sudah melakukan presentasi.</span></label>
+  <div class="form-group"><label>Masukan penting dari guru/teman</label><textarea id="s90-feedback" placeholder="Tuliskan satu masukan yang paling berguna..."></textarea></div>
+  <button class="btn" onclick="saveScreen90()">Selesai Presentasi →</button>
+</section>
+
+<section id="screen-91" class="screen lesson" data-lesson="91">
+  <h1>🧾 Evaluasi Pengalaman</h1>
+  <p>Nilai proses, keputusan, dan hasil proyek secara jujur.</p>
+  <div class="form-group"><label>1. Apa yang berjalan dengan baik?</label><textarea id="s91-good" placeholder="Proses, kerja sama, penerapan konsep..."></textarea></div>
+  <div class="form-group"><label>2. Apa kendala terbesar dan bagaimana cara mengatasinya?</label><textarea id="s91-problem"></textarea></div>
+  <div class="form-group"><label>3. Jika mengulang proyek, apa yang akan dilakukan lebih baik?</label><textarea id="s91-next"></textarea></div>
+  <button class="btn" onclick="saveRequiredMany(['s91-good','s91-problem','s91-next'],92,'Lengkapi evaluasi pengalaman.')">Lanjut Refleksi →</button>
+</section>
+
+<section id="screen-92" class="screen lesson" data-lesson="92">
+  <h1>👍 Keep & Improve</h1>
+  <p>Pilih strategi yang akan dipertahankan dan tentukan satu hal utama yang akan diperbaiki.</p>
+  <div class="grid-2">
+    <div class="card card-soft"><h2>Keep</h2>
+      <label class="check-item"><input type="checkbox" id="s92-k1"><span>Kerja sama kelompok</span></label>
+      <label class="check-item"><input type="checkbox" id="s92-k2"><span>Perencanaan sebelum praktik</span></label>
+      <label class="check-item"><input type="checkbox" id="s92-k3"><span>Menggunakan bukti untuk menjelaskan</span></label>
+    </div>
+    <div class="card card-yellow"><h2>Improve</h2>
+      <label class="check-item"><input type="checkbox" id="s92-i1"><span>Manajemen waktu</span></label>
+      <label class="check-item"><input type="checkbox" id="s92-i2"><span>Kejelasan motif/warna</span></label>
+      <label class="check-item"><input type="checkbox" id="s92-i3"><span>Penjelasan konsep IPA</span></label>
+    </div>
+  </div>
+  <div class="form-group"><label>Rencana perbaikanku</label><textarea id="s92-plan" placeholder="Pada proyek berikutnya saya/kelompok akan..."></textarea></div>
+  <button class="btn" onclick="saveScreen92()">Simpan Refleksi →</button>
+</section>
+
+<section id="screen-93" class="screen lesson" data-lesson="93">
+  <div class="text-center">
+    <div class="hero-emoji">🏆👜🌿</div>
+    <h1>Misi Sains Selesai!</h1>
+    <p>Kamu telah melewati proses <b>memahami sains → merancang dengan sains → menggunakan sains</b> dalam proyek ecoprint.</p>
+  </div>
+  <div class="card card-yellow">
+    <h2>Yang sudah kamu lakukan</h2>
+    <div class="status-line"><span>✅</span><span>Mengamati dan menjelaskan fenomena IPA.</span></div>
+    <div class="status-line"><span>✅</span><span>Membuat blueprint totebag ecoprint.</span></div>
+    <div class="status-line"><span>✅</span><span>Menerapkan teknik steam + mirroring secara terarah.</span></div>
+    <div class="status-line"><span>✅</span><span>Menghubungkan proses dengan wujud zat, partikel, perubahan wujud, perubahan fisika, dan perpindahan zat.</span></div>
+    <div class="status-line"><span>✅</span><span>Mengevaluasi produk dan strategi belajar.</span></div>
+  </div>
+  <div class="form-group"><label>Satu kalimat yang paling menggambarkan pembelajaranmu</label><textarea id="s93-final" placeholder="Sekarang saya memahami bahwa..."></textarea></div>
+  <button class="btn btn-blue" onclick="finishMeeting4()">🏁 Selesaikan Seluruh Pembelajaran</button>
+</section>
+
+</main>
+
+<nav id="bottom-nav">
+  <div class="nav-item active" onclick="showAux('home')"><span class="emoji">🏠</span>Beranda</div>
+  <div class="nav-item" onclick="openPopup('help-popup')"><span class="emoji">❓</span>Bantuan</div>
+</nav>
+<div id="toast">Tersimpan</div>
+
+<!-- POPUPS -->
+<div id="project1-popup" class="overlay">
+  <div class="popup">
+    <h2 style="text-align:center;color:var(--primary-dark)">Proyek 1 — Pahami Sainsnya</h2>
+    <p class="text-center small">Pilih pertemuan.</p>
+    <div class="project-card" onclick="closePopup('project1-popup');goLesson(1)"><div class="project-icon">1️⃣</div><div><b>Pertemuan 1</b><p class="small" style="margin:2px 0">Screen 1–20 • Wujud zat, partikel, difusi</p></div></div>
+    <div class="project-card" onclick="closePopup('project1-popup');startMeeting2()"><div class="project-icon">2️⃣</div><div><b>Pertemuan 2</b><p class="small" style="margin:2px 0">Screen 21–47 • Laboratorium Sains</p></div></div>
+    <button class="btn btn-outline" onclick="closePopup('project1-popup')">Tutup</button>
+  </div>
+</div>
+<div id="profile-popup" class="overlay"><div class="popup text-center"><div style="font-size:52px">👤</div><h2 id="profile-name">-</h2><p>Kelas: <b id="profile-class">-</b></p><p>Kelompok: <b id="profile-group">-</b></p><button class="btn btn-outline" style="border-color:#E53935;color:#E53935" onclick="resetAll()">🔄 Reset Data</button><button class="btn" onclick="closePopup('profile-popup')">Tutup</button></div></div>
+<div id="help-popup" class="overlay"><div class="popup text-center"><div style="font-size:52px">👩‍🏫</div><h2>Bantuan</h2><p>Silakan hubungi guru jika kamu menemukan gangguan saat menggunakan media pembelajaran ini atau bisa menghubungi kontak Ibu Tri Nova Arshelia, S.Pd.</p><button class="btn" onclick="closePopup('help-popup')">Tutup</button></div></div>
+<div id="finish-popup" class="overlay"><div class="popup text-center"><div style="font-size:58px">🎉</div><h2 style="color:var(--primary-dark)">Pertemuan 1 Selesai!</h2><p>Kamu sudah memahami dasar wujud zat, model partikel, dan difusi. Selanjutnya kamu akan mengumpulkan bukti melalui Laboratorium Sains pada Pertemuan 2.</p><button class="btn" onclick="closePopup('finish-popup');showAux('home')">Kembali ke Beranda</button></div></div>
+<div id="finish2-popup" class="overlay"><div class="popup text-center"><div style="font-size:58px">🏆</div><h2 style="color:var(--primary-dark)">Pertemuan 2 Selesai!</h2><p>Siklus 1 selesai. Kamu sudah memiliki Peta Bukti Sains sebagai bekal untuk merancang proyek totebag ecoprint pada Pertemuan 3.</p><button class="btn" onclick="closePopup('finish2-popup');showAux('home')">Kembali ke Beranda</button></div></div>
+<div id="finish3-popup" class="overlay"><div class="popup text-center"><div style="font-size:58px">📐</div><h2 style="color:var(--primary-dark)">Pertemuan 3 Selesai!</h2><p>Blueprint totebag ecoprint kelompokmu sudah siap. Pada Pertemuan 4, blueprint ini akan diwujudkan melalui teknik <b>steam + mirroring</b> dan dianalisis menggunakan konsep IPA.</p><button class="btn" onclick="closePopup('finish3-popup');showAux('home')">Kembali ke Beranda</button></div></div>
+<div id="finish4-popup" class="overlay"><div class="popup text-center"><div style="font-size:58px">🏆</div><h2 style="color:var(--primary-dark)">Pertemuan 4 Selesai!</h2><p>Seluruh rangkaian 93 screen sudah selesai. Kamu telah menggunakan konsep IPA untuk merancang, membuat, menganalisis, dan merefleksikan proyek totebag ecoprint.</p><button class="btn" onclick="closePopup('finish4-popup');showAux('home')">Kembali ke Beranda</button></div></div>
+
+</div>
+
+<script>
+const TOTAL_LEARNING_SCREENS = 93;
+const MEETING1_TOTAL = 20;
+const MEETING2_START = 21;
+const MEETING2_TOTAL = 27;
+const MEETING3_START = 48;
+const MEETING3_TOTAL = 18;
+const MEETING4_START = 66;
+const MEETING4_TOTAL = 28;
+const DEVELOPED_LESSON_MAX = 93;
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxuhXfpMmoh1zmfpQzsiJAXFtsfNCN_7DMaVMrwcV38YzrXoNxQYzQLxuq83Enak7hRuw/exec';
+const GAS_TOKEN = 'SML_ECOPRINT_2026';
+let currentMode = 'aux';
+let currentAux = 'splash';
+let currentLesson = 0;
+let cloudSyncTimer = null;
+let data = {
+  student:{nama:'',kelas:'',kelompok:''},
+  progress:{meeting1Done:false,meeting2Done:false,meeting3Done:false,meeting4Done:false,maxLesson:0},
+  inputs:{},
+  scores:{}
+};
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem('smlEcoprint93');
+    if(raw){const saved=JSON.parse(raw);data=Object.assign(data,saved);data.progress=Object.assign({meeting1Done:false,meeting2Done:false,meeting3Done:false,meeting4Done:false,maxLesson:0},saved.progress||{});data.inputs=saved.inputs||{};data.scores=saved.scores||{};}
+  }catch(e){console.warn(e)}
+}
+function saveData(){
+  try{localStorage.setItem('smlEcoprint93',JSON.stringify(data));scheduleCloudSync()}catch(e){console.warn(e)}
+}
+function getStudentId(){
+  let id=localStorage.getItem('smlStudentId');
+  if(!id){id='SML-'+Date.now().toString(36).toUpperCase()+'-'+Math.random().toString(36).slice(2,8).toUpperCase();localStorage.setItem('smlStudentId',id)}
+  return id;
+}
+function scheduleCloudSync(){
+  if(!data.student.nama||!data.student.kelas)return;
+  clearTimeout(cloudSyncTimer);cloudSyncTimer=setTimeout(syncCloud,1000);
+}
+async function syncCloud(){
+  if(!navigator.onLine)return;
+  try{await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'sync',token:GAS_TOKEN,studentId:getStudentId(),student:data.student,inputs:data.inputs,progress:data.progress,currentLesson})})}catch(e){console.warn(e)}
+}
+function allScreens(){stopAllGasSimulations();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'))}
+function updateChrome(){
+  const header=document.getElementById('main-header'),wrap=document.getElementById('progress-wrap'),nav=document.getElementById('bottom-nav');
+  if(currentMode==='lesson'){
+    header.style.display='flex';wrap.style.display='block';nav.style.display='flex';
+    let title='Pertemuan 1 • Pahami Sainsnya',rel=currentLesson,total=MEETING1_TOTAL;
+    if(currentLesson>=66){title='Pertemuan 4 • Produksi & Analisis Sains';rel=currentLesson-65;total=MEETING4_TOTAL;}
+    else if(currentLesson>=48){title='Pertemuan 3 • Rancang dengan Sains';rel=currentLesson-47;total=MEETING3_TOTAL;}
+    else if(currentLesson>=21){title='Pertemuan 2 • Laboratorium Sains';rel=currentLesson-20;total=MEETING2_TOTAL;}
+    document.getElementById('header-title').textContent=title;
+    document.getElementById('header-progress').textContent=`${rel}/${total}`;
+    document.getElementById('progress').style.width=`${rel/total*100}%`;
+  }else if(currentAux==='home'){
+    header.style.display='flex';wrap.style.display='none';nav.style.display='flex';
+    document.getElementById('header-title').textContent='SML Ecoprint';document.getElementById('header-progress').textContent='';
+  }else{header.style.display='none';wrap.style.display='none';nav.style.display='none'}
+}
+function showAux(name){
+  allScreens();currentMode='aux';currentAux=name;currentLesson=0;
+  const el=document.getElementById('screen-'+name);if(el)el.classList.add('active');
+  updateChrome();if(name==='home')updateHome();document.getElementById('main-content').scrollTop=0;
+}
+function goLesson(n){
+  n=Math.max(1,Math.min(DEVELOPED_LESSON_MAX,Number(n)||1));
+  if(n>=66 && !data.progress.meeting3Done){toast('🔒 Selesaikan Pertemuan 3 terlebih dahulu.');return;}
+  if(n>=48 && !data.progress.meeting2Done){toast('🔒 Selesaikan Pertemuan 2 terlebih dahulu.');return;}
+  if(n>=21 && !data.progress.meeting1Done){toast('🔒 Selesaikan Pertemuan 1 terlebih dahulu.');return;}
+  captureInputs(currentLesson);
+  allScreens();currentMode='lesson';currentLesson=n;currentAux='';
+  const target=document.getElementById('screen-'+n);if(!target)return;
+  target.classList.add('active');
+  data.progress.maxLesson=Math.max(data.progress.maxLesson,n);saveData();restoreScreen(n);updateChrome();initVisuals(n);document.getElementById('main-content').scrollTop=0;
+}
+function goBack(){
+  if(currentMode==='lesson'){if(currentLesson===1||currentLesson===21||currentLesson===48||currentLesson===66)showAux('home');else goLesson(currentLesson-1)}else if(currentAux==='home')showAux('identity');
+}
+function saveIdentity(){
+  const nama=document.getElementById('student-name').value.trim(),kelas=document.getElementById('student-class').value.trim(),kelompok=document.getElementById('student-group').value.trim();
+  if(!nama||!kelas||!kelompok)return toast('Lengkapi nama, kelas, dan kelompok.');
+  data.student={nama,kelas,kelompok};saveData();showAux('home');
+}
+function updateHome(){
+  const {nama,kelas,kelompok}=data.student;
+  document.getElementById('home-name').textContent=nama||'Siswa';document.getElementById('home-profile-name').textContent=nama||'Profil Siswa';document.getElementById('home-class').textContent=kelas||'-';document.getElementById('home-group').textContent=kelompok||'-';
+  document.getElementById('profile-name').textContent=nama||'-';document.getElementById('profile-class').textContent=kelas||'-';document.getElementById('profile-group').textContent=kelompok||'-';
+  const done1=data.progress.meeting1Done?20:Math.min(data.progress.maxLesson,20);
+  const done2=data.progress.meeting2Done?27:(data.progress.maxLesson>=21?Math.max(0,Math.min(data.progress.maxLesson,47)-20):0);
+  const done3=data.progress.meeting3Done?18:(data.progress.maxLesson>=48?Math.max(0,Math.min(data.progress.maxLesson,65)-47):0);
+  const done4=data.progress.meeting4Done?28:(data.progress.maxLesson>=66?Math.max(0,Math.min(data.progress.maxLesson,93)-65):0);
+  const completed=done1+done2+done3+done4;
+  const pct=Math.round(completed/TOTAL_LEARNING_SCREENS*100);document.getElementById('home-progress-text').textContent=pct+'%';document.getElementById('home-progress-bar').style.width=pct+'%';
+
+  const m1Pct=Math.round(done1/20*100),m1Label=document.getElementById('meeting1-progress-label'),m1Bar=document.getElementById('meeting1-progress-bar'),m1Status=document.getElementById('meeting1-status');
+  if(m1Label)m1Label.textContent=done1+'/20';if(m1Bar)m1Bar.style.width=m1Pct+'%';if(m1Status)m1Status.textContent=data.progress.meeting1Done?'Selesai ✓':done1>0?'Sedang dipelajari':'Mulai belajar';
+
+  const card2=document.getElementById('meeting2-card'),lock2=document.getElementById('meeting2-lock');
+  if(card2){card2.classList.toggle('locked',!data.progress.meeting1Done);if(lock2)lock2.textContent=data.progress.meeting1Done?'›':'🔒';}
+  const m2Label=document.getElementById('meeting2-progress-label'),m2Bar=document.getElementById('meeting2-progress-bar'),m2Status=document.getElementById('meeting2-status'),m2Card=document.getElementById('meeting2-progress-card');
+  if(m2Label)m2Label.textContent=done2+'/27';if(m2Bar)m2Bar.style.width=Math.round(done2/27*100)+'%';if(m2Status)m2Status.textContent=data.progress.meeting2Done?'Selesai ✓':done2>0?'Sedang dipelajari':data.progress.meeting1Done?'Siap dimulai':'Belum dimulai';if(m2Card)m2Card.style.opacity=data.progress.meeting1Done?'1':'.65';
+
+  const card3=document.getElementById('meeting3-card'),lock3=document.getElementById('meeting3-lock');
+  if(card3){card3.classList.toggle('locked',!data.progress.meeting2Done);if(lock3)lock3.textContent=data.progress.meeting2Done?'›':'🔒';}
+  const m3Label=document.getElementById('meeting3-progress-label'),m3Bar=document.getElementById('meeting3-progress-bar'),m3Status=document.getElementById('meeting3-status'),m3Card=document.getElementById('meeting3-progress-card');
+  if(m3Label)m3Label.textContent=done3+'/18';if(m3Bar)m3Bar.style.width=Math.round(done3/18*100)+'%';if(m3Status)m3Status.textContent=data.progress.meeting3Done?'Selesai ✓':done3>0?'Sedang dipelajari':data.progress.meeting2Done?'Siap dimulai':'Belum dimulai';if(m3Card)m3Card.style.opacity=data.progress.meeting2Done?'1':'.65';
+
+  const card4=document.getElementById('meeting4-card'),lock4=document.getElementById('meeting4-lock'),m4Card=document.getElementById('meeting4-progress-card'),m4Status=document.getElementById('meeting4-status'),m4Label=document.getElementById('meeting4-progress-label'),m4Bar=document.getElementById('meeting4-progress-bar');
+  if(card4){card4.classList.toggle('locked',!data.progress.meeting3Done);if(lock4)lock4.textContent=data.progress.meeting3Done?'›':'🔒';}
+  if(m4Label)m4Label.textContent=done4+'/28';if(m4Bar)m4Bar.style.width=Math.round(done4/28*100)+'%';if(m4Card)m4Card.style.opacity=data.progress.meeting3Done?'1':'.65';if(m4Status)m4Status.textContent=data.progress.meeting4Done?'Selesai ✓':done4>0?'Sedang dipelajari':data.progress.meeting3Done?'Siap dimulai':'Belum dimulai';
+}
+
+function startMeeting2(){if(!data.progress.meeting1Done)return toast('🔒 Selesaikan Pertemuan 1 terlebih dahulu.');goLesson(21)}
+function startMeeting3(){if(!data.progress.meeting2Done)return toast('🔒 Selesaikan Pertemuan 2 terlebih dahulu.');goLesson(48)}
+function startMeeting4(){if(!data.progress.meeting3Done)return toast('🔒 Selesaikan Pertemuan 3 terlebih dahulu.');goLesson(66)}
+function captureInputs(n){
+  if(!n)return;const s=document.getElementById('screen-'+n);if(!s)return;
+  s.querySelectorAll('input,textarea,select').forEach(el=>{if(!el.id&&!el.name)return;const key=el.id||el.name;if(el.type==='checkbox')data.inputs[key]=el.checked;else if(el.type==='radio'){if(el.checked)data.inputs[key]=el.value}else data.inputs[key]=el.value});saveData();
+}
+function restoreScreen(n){
+  const s=document.getElementById('screen-'+n);if(!s)return;
+  s.querySelectorAll('input,textarea,select').forEach(el=>{const key=el.id||el.name;if(!(key in data.inputs))return;if(el.type==='checkbox')el.checked=!!data.inputs[key];else if(el.type==='radio')el.checked=data.inputs[key]===el.value;else el.value=data.inputs[key]});
+}
+function saveAndNext(id,next){const el=document.getElementById(id);if(!el||!String(el.value).trim())return toast('Lengkapi jawaban terlebih dahulu.');data.inputs[id]=el.value;saveData();goLesson(next)}
+function saveTargets(){
+  const ids=['target-1','target-2','target-3','target-4'];const checked=ids.filter(id=>document.getElementById(id).checked);if(checked.length<2)return toast('Pilih minimal 2 target belajar.');ids.forEach(id=>data.inputs[id]=document.getElementById(id).checked);saveData();goLesson(3);
+}
+function checkMatter(){
+  const correct=new Set(['totebag','daun','air','larutan','uap']);const boxes=[...document.querySelectorAll('#matter-options input')];const chosen=new Set(boxes.filter(b=>b.checked).map(b=>b.value));const ok=[...correct].every(x=>chosen.has(x))&&chosen.size===correct.size;const fb=document.getElementById('matter-feedback');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Benar. Uap air tetap merupakan materi karena memiliki massa dan menempati ruang.':'💡 Coba lagi. Cahaya bukan materi, sedangkan uap air termasuk materi.';document.getElementById('matter-next').disabled=!ok;if(ok){data.scores.s6=1;saveData()}
+}
+function checkClassify(){
+  const sels=[...document.querySelectorAll('#classify-grid select')];if(sels.some(s=>!s.value))return toast('Isi semua klasifikasi.');const ok=sels.every(s=>s.value===s.dataset.answer);const fb=document.getElementById('classify-feedback');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Tepat. Kamu sudah dapat membedakan wujud zat dalam konteks ecoprint.':'💡 Masih ada yang belum tepat. Ingat sifat padat, cair, dan gas.';document.getElementById('classify-next').disabled=!ok;if(ok){data.scores.s7=1;saveData()}
+}
+function checkS8(){const c=document.querySelector('input[name="s8"]:checked');if(!c)return toast('Pilih jawaban terlebih dahulu.');const ok=c.value==='b';const fb=document.getElementById('s8-feedback');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Tepat. Sifat makroskopis zat cair dapat dijelaskan oleh susunan dan gerak partikelnya.':'💡 Belum tepat. Zat cair memiliki partikel yang berdekatan tetapi dapat bergeser.';document.getElementById('s8-next').disabled=!ok;if(ok){data.inputs.s8='b';saveData()}}
+const gasSimulations=new Map();
+function stopGasSimulation(el){const sim=gasSimulations.get(el);if(sim&&sim.frame)cancelAnimationFrame(sim.frame);gasSimulations.delete(el)}
+function stopAllGasSimulations(){gasSimulations.forEach(sim=>{if(sim.frame)cancelAnimationFrame(sim.frame)});gasSimulations.clear()}
+function buildParticles(elId,type,count=20){
+  const el=document.getElementById(elId);if(!el)return;
+  stopGasSimulation(el);el.innerHTML='';
+  const W=Math.max(240,el.clientWidth||320),H=Math.max(120,el.clientHeight||145),size=18;
+  if(type==='gas'){startGasSimulation(el,count,W,H,size);return}
+  for(let i=0;i<count;i++){
+    const p=document.createElement('span');p.className='particle '+(type==='solid'?'vibrate':'float');
+    let x,y;
+    if(type==='solid'){const cols=6;x=Math.max(18,(W-6*34)/2)+(i%cols)*34;y=24+Math.floor(i/cols)*30}
+    else{x=20+(i%7)*Math.min(38,(W-45)/7)+(Math.random()*7);y=52+Math.floor(i/7)*28+(Math.random()*9)}
+    p.style.left=x+'px';p.style.top=y+'px';el.appendChild(p)
+  }
+}
+function startGasSimulation(el,count,W,H,size){
+  const padding=10,minStartDistance=38,minMoveDistance=30,items=[];
+  for(let i=0;i<count;i++){
+    const p=document.createElement('span');p.className='particle gas-free';
+    let x=padding,y=padding,placed=false;
+    for(let attempt=0;attempt<260&&!placed;attempt++){
+      x=padding+Math.random()*Math.max(1,W-size-padding*2);
+      y=padding+Math.random()*Math.max(1,H-size-padding*2);
+      placed=items.every(o=>Math.hypot((x+size/2)-(o.x+size/2),(y+size/2)-(o.y+size/2))>=minStartDistance);
+    }
+    const angle=Math.random()*Math.PI*2,speed=.55+Math.random()*.65;
+    const item={el:p,x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed};items.push(item);el.appendChild(p)
+  }
+  let last=performance.now();
+  const step=(now)=>{
+    const dt=Math.min(2.1,Math.max(.45,(now-last)/16.67));last=now;
+    const currentW=Math.max(240,el.clientWidth||W),currentH=Math.max(120,el.clientHeight||H);
+    items.forEach(o=>{
+      o.x+=o.vx*dt;o.y+=o.vy*dt;
+      if(o.x<=padding){o.x=padding;o.vx=Math.abs(o.vx)}
+      if(o.x>=currentW-size-padding){o.x=currentW-size-padding;o.vx=-Math.abs(o.vx)}
+      if(o.y<=padding){o.y=padding;o.vy=Math.abs(o.vy)}
+      if(o.y>=currentH-size-padding){o.y=currentH-size-padding;o.vy=-Math.abs(o.vy)}
+    });
+    for(let a=0;a<items.length;a++)for(let b=a+1;b<items.length;b++){
+      const A=items[a],B=items[b],dx=(B.x-A.x),dy=(B.y-A.y),dist=Math.hypot(dx,dy)||.01;
+      if(dist<minMoveDistance){
+        const nx=dx/dist,ny=dy/dist,overlap=(minMoveDistance-dist)/2;
+        A.x-=nx*overlap;A.y-=ny*overlap;B.x+=nx*overlap;B.y+=ny*overlap;
+        const rel=(A.vx-B.vx)*nx+(A.vy-B.vy)*ny;
+        if(rel>0){A.vx-=rel*nx;A.vy-=rel*ny;B.vx+=rel*nx;B.vy+=rel*ny}
+      }
+    }
+    items.forEach(o=>{o.el.style.left=o.x+'px';o.el.style.top=o.y+'px'});
+    const sim=gasSimulations.get(el);if(sim)sim.frame=requestAnimationFrame(step)
+  };
+  gasSimulations.set(el,{frame:requestAnimationFrame(step),items});
+}
+function renderParticleModel(id,type){
+  const el=document.getElementById(id);if(!el)return;el.innerHTML='';el.classList.toggle('gas-model',type==='gas');
+  const solid=[[18,17],[37,14],[56,16],[75,14],[27,34],[46,33],[65,35],[84,32],[18,51],[37,50],[56,52],[75,49],[27,68],[46,67],[65,69],[84,66],[37,84],[56,82],[75,83]];
+  const liquid=[[16,20],[36,16],[58,20],[78,15],[25,35],[49,37],[71,34],[91,39],[14,54],[37,56],[62,52],[84,58],[26,72],[50,74],[75,70],[94,75],[40,88],[64,86]];
+  const gas=[[12,18],[74,10],[94,43],[24,66],[61,78],[91,82]];
+  const coords=type==='solid'?solid:type==='liquid'?liquid:gas;
+  coords.forEach((xy,i)=>{const d=document.createElement('span');d.className='model-dot';d.style.left=xy[0]+'px';d.style.top=xy[1]+'px';if(type==='gas'){d.style.setProperty('--gx',((i%2?1:-1)*(3+i%3))+'px');d.style.setProperty('--gy',((i%3?1:-1)*(3+(i%2)))+'px');d.style.setProperty('--delay',(-i*.27)+'s')}el.appendChild(d)})
+}
+function updateMacroMicro(v){const micro=document.getElementById('micro-view'),macro=document.getElementById('macro-view'),label=document.getElementById('zoom-label');if(v>45){macro.style.display='none';micro.style.display='block';label.textContent='Mikroskopis';buildParticles('micro-view','liquid',18)}else{macro.style.display='block';micro.style.display='none';label.textContent='Makroskopis'}}
+function checkModelMatch(){const sels=[...document.querySelectorAll('#model-match select')];if(sels.some(s=>!s.value))return toast('Lengkapi semua model.');const ok=sels.every(s=>s.value===s.dataset.answer);const fb=document.getElementById('model-feedback');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Semua model sudah tepat.':'💡 Coba periksa kembali susunan, jarak, dan gerak partikelnya.';document.getElementById('model-next').disabled=!ok;if(ok){data.scores.s13=1;saveData()}}
+function updateTemp(v){const label=document.getElementById('temp-text');label.textContent=v<45?'Suhu rendah':v<75?'Suhu sedang':'Suhu lebih tinggi';const parts=document.querySelectorAll('#temp-particles .particle');parts.forEach(p=>{p.style.animationDuration=v<45?'2.8s':v<75?'1.8s':'.9s'})}
+function runDiffusion(){const t=document.getElementById('diffusion-tank');t.classList.remove('running');void t.offsetWidth;t.classList.add('running');document.getElementById('s15-next').disabled=false;data.inputs.s15Run=true;saveData()}
+function initVisuals(n){if(n===9)buildParticles('micro-view','liquid',18);if(n===10)buildParticles('solid-particles','solid',20);if(n===11)buildParticles('liquid-particles','liquid',19);if(n===12)buildParticles('gas-particles','gas',10);if(n===13){renderParticleModel('model-a-preview','solid');renderParticleModel('model-b-preview','liquid');renderParticleModel('model-c-preview','gas')}if(n===14){buildParticles('temp-particles','liquid',18);updateTemp(document.getElementById('temp-range').value)}if(n===24){buildParticles('heat-particles','liquid',20);updateHeatLab(document.getElementById('heat-range').value)}if(n===56)restorePattern();if(n===59)populateS59();if(n===64)buildBlueprint();if(n===65)updateFinalCheck();if(n===66)populateMeeting4Blueprint();if(n===70)populateMeeting4Pattern();if(n===76){buildParticles('m4-liquid-particles','liquid',18);buildParticles('m4-gas-particles','gas',12)}if(n===82)populateS82();if(n===87)populateS87();}
+
+function markAnswer(name,correct,feedbackId,nextId,messageOk,messageBad){
+  const c=document.querySelector(`input[name="${name}"]:checked`);if(!c)return toast('Pilih jawaban terlebih dahulu.');
+  const ok=c.value===correct,fb=document.getElementById(feedbackId);fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ '+messageOk:'💡 '+messageBad;document.getElementById(nextId).disabled=!ok;if(ok){data.scores[name]=1;data.inputs[name]=c.value;saveData()}
+}
+function checkS23(){markAnswer('s23','b','s23-feedback','s23-next','Benar. Cair → gas disebut menguap.','Ingat arah perubahan wujudnya: dari cair menjadi gas.')}
+function updateHeatLab(v){const label=document.getElementById('heat-label');if(!label)return;label.textContent=v<45?'Partikel bergerak lebih lambat':v<75?'Gerak partikel meningkat':'Partikel bergerak lebih cepat';document.querySelectorAll('#heat-particles .particle').forEach(p=>p.style.animationDuration=v<45?'2.8s':v<75?'1.6s':'.8s')}
+function checkS25(){markAnswer('s25','b','s25-feedback','s25-next','Benar. Tetesan berasal dari uap air yang mengembun.','Perhatikan perubahan gas → cair.')}
+function checkS27(){const a=document.getElementById('s27-evap').value,b=document.getElementById('s27-cond').value;if(!a||!b)return toast('Lengkapi kedua pilihan.');const ok=a==='absorb'&&b==='release',fb=document.getElementById('s27-feedback');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Tepat. Menguap menyerap energi, sedangkan mengembun melepaskan energi.':'💡 Periksa lagi arah perpindahan energi saat menguap dan mengembun.';document.getElementById('s27-next').disabled=!ok;if(ok){data.scores.s27=1;saveData()}}
+function checkS29(){const sels=[...document.querySelectorAll('#change-classify select')];if(sels.some(x=>!x.value))return toast('Lengkapi semua klasifikasi.');const ok=sels.every(x=>x.value===x.dataset.answer),fb=document.getElementById('s29-feedback');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Tepat. Kamu sudah membedakan perubahan fisika dan kimia berdasarkan terbentuk atau tidaknya zat baru.':'💡 Masih ada yang belum tepat. Tanyakan: apakah terbentuk zat baru?';document.getElementById('s29-next').disabled=!ok;if(ok){data.scores.s29=1;saveData()}}
+function checkS32(){markAnswer('s32','b','s32-feedback','s32-next','Tepat. Perubahan warna adalah petunjuk, bukan bukti tunggal.','Jangan menyimpulkan perubahan kimia hanya dari warna.')}
+function saveScreen33(){const ids=['s33-ice-before','s33-ice-after','s33-ice-type','s33-burn-before','s33-burn-after','s33-burn-type','s33-leaf-before','s33-leaf-after','s33-leaf-type'];if(ids.some(id=>!String(document.getElementById(id).value).trim()))return toast('Lengkapi analisis sebelum–sesudah terlebih dahulu.');captureInputs(33);goLesson(34)}
+function checkS35(){markAnswer('s35','b','s35-feedback','s35-next','Benar. Volume sama tidak berarti massanya sama.','Bandingkan massa kedua benda yang volumenya sama.')}
+function checkS37(){const raw=document.getElementById('s37-answer').value.replace(',','.').trim(),v=parseFloat(raw),ok=Math.abs(v-3)<0.001,fb=document.getElementById('s37-feedback');if(!raw||Number.isNaN(v))return toast('Masukkan jawaban berupa angka.');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Benar. ρ = 150 ÷ 50 = 3 g/cm³.':'💡 Gunakan rumus ρ = m/V = 150/50.';document.getElementById('s37-next').disabled=!ok;if(ok){data.scores.s37=1;saveData()}}
+function checkS38(){markAnswer('s38','30','s38-feedback','s38-next','Benar. Volume benda = 80 − 50 = 30 mL.','Kurangkan volume akhir dengan volume awal.')}
+function checkS39(){const a=document.getElementById('s39-less').value,b=document.getElementById('s39-equal').value,c=document.getElementById('s39-more').value;if(!a||!b||!c)return toast('Lengkapi semua pasangan.');const ok=a==='float'&&b==='suspend'&&c==='sink',fb=document.getElementById('s39-feedback');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Tepat: lebih kecil mengapung, sama melayang, lebih besar tenggelam.':'💡 Bandingkan massa jenis benda dengan massa jenis cairan.';document.getElementById('s39-next').disabled=!ok;if(ok){data.scores.s39=1;saveData()}}
+function saveScreen40(){const ids=['s40-leaf','s40-coin','s40-wood','s40-cap','s40-note'];if(ids.some(id=>!String(document.getElementById(id).value).trim()))return toast('Lengkapi prediksi dan catatan pengamatan.');captureInputs(40);goLesson(41)}
+function saveScreen43(){const ids=['s43-claim','s43-evidence','s43-reason'];if(ids.some(id=>!document.getElementById(id).value.trim()))return toast('Lengkapi Claim, Evidence, dan Reasoning.');captureInputs(43);goLesson(44)}
+function saveScreen45(){const ids=['s45-t1','s45-t2','s45-t3','s45-t4'];if(ids.some(id=>!document.getElementById(id).value))return toast('Nilai semua target belajarmu.');captureInputs(45);goLesson(46)}
+function saveScreen46(){if(!document.getElementById('s46-keep').value.trim()||!document.getElementById('s46-improve').value.trim())return toast('Isi bagian Keep dan Improve.');captureInputs(46);goLesson(47)}
+function saveScreen51(){
+  const ids=['s51-t1','s51-t2','s51-t3','s51-t4'];
+  if(ids.filter(id=>document.getElementById(id).checked).length<3)return toast('Pilih minimal 3 target produk.');
+  ids.forEach(id=>data.inputs[id]=document.getElementById(id).checked);data.inputs['s51-extra']=document.getElementById('s51-extra').value;saveData();goLesson(52);
+}
+function saveScreen55(){
+  const ids=['s55-leaf1','s55-leaf2','s55-leaf3','s55-leaf4','s55-leaf5'],chosen=ids.filter(id=>document.getElementById(id).checked);
+  if(chosen.length<2||chosen.length>3)return toast('Pilih 2–3 jenis daun.');
+  if(!document.getElementById('s55-reason').value.trim())return toast('Tuliskan alasan ilmiah pemilihan daun.');
+  ids.forEach(id=>data.inputs[id]=document.getElementById(id).checked);data.inputs['s55-reason']=document.getElementById('s55-reason').value;saveData();goLesson(56);
+}
+const patternSymbols=['','🌿','🍃','🍂','🌸'];
+function cyclePatternCell(btn){
+  const i=Number(btn.dataset.i),pattern=Array.isArray(data.inputs.s56Pattern)?data.inputs.s56Pattern:Array(9).fill('');
+  const cur=patternSymbols.indexOf(pattern[i]||'');pattern[i]=patternSymbols[(cur+1)%patternSymbols.length];data.inputs.s56Pattern=pattern;btn.textContent=pattern[i];document.getElementById('s56-pattern').value=pattern.join('|');saveData();
+}
+function restorePattern(){
+  const pattern=Array.isArray(data.inputs.s56Pattern)?data.inputs.s56Pattern:Array(9).fill('');
+  document.querySelectorAll('#s56-grid .design-cell').forEach((b,i)=>b.textContent=pattern[i]||'');
+  const hidden=document.getElementById('s56-pattern');if(hidden)hidden.value=pattern.join('|');
+}
+function saveScreen56(){
+  const pattern=Array.isArray(data.inputs.s56Pattern)?data.inputs.s56Pattern:[];
+  if(pattern.filter(Boolean).length<3)return toast('Isi minimal 3 posisi pada pola totebag.');
+  if(!document.getElementById('s56-reason').value.trim())return toast('Tuliskan alasan desain pola.');
+  data.inputs['s56-reason']=document.getElementById('s56-reason').value;saveData();goLesson(57);
+}
+function saveScreen57(){
+  const ids=['s57-c1','s57-c2','s57-c3','s57-c4'];if(ids.filter(id=>document.getElementById(id).checked).length<2)return toast('Pilih minimal 2 pertimbangan ilmiah.');
+  if(!document.getElementById('s57-note').value.trim())return toast('Tuliskan kesimpulan pertimbangan kelompok.');
+  ids.forEach(id=>data.inputs[id]=document.getElementById(id).checked);data.inputs['s57-note']=document.getElementById('s57-note').value;saveData();goLesson(58);
+}
+function populateS59(){
+  document.querySelectorAll('#s59-steps select').forEach(sel=>{if(sel.options.length>1)return;for(let i=1;i<=8;i++){const o=document.createElement('option');o.value=String(i);o.textContent=i;sel.appendChild(o)}if(data.inputs[sel.id])sel.value=data.inputs[sel.id]});
+}
+function checkScreen59(){
+  const sels=[...document.querySelectorAll('#s59-steps select')];if(sels.some(s=>!s.value))return toast('Lengkapi semua nomor urutan.');
+  const values=sels.map(s=>s.value);if(new Set(values).size!==8)return toast('Setiap nomor 1–8 hanya boleh digunakan sekali.');
+  const ok=sels.every(s=>s.value===s.dataset.answer),fb=document.getElementById('s59-feedback');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Urutan sudah tepat. Rencana kerja siap digunakan pada Pertemuan 4.':'💡 Urutan belum tepat. Ingat: persiapan → daun → mirroring → gulung → steam → dinginkan → buka → analisis.';document.getElementById('s59-next').disabled=!ok;if(ok){sels.forEach(s=>data.inputs[s.id]=s.value);data.scores.s59=1;saveData()}
+}
+function saveRequiredMany(ids,next,msg){if(ids.some(id=>!String(document.getElementById(id).value).trim()))return toast(msg||'Lengkapi semua bagian.');ids.forEach(id=>data.inputs[id]=document.getElementById(id).value);saveData();goLesson(next)}
+function saveScreen61(){
+  const ids=['s61-time1','s61-pic1','s61-time2','s61-pic2','s61-time3','s61-pic3','s61-time4','s61-pic4','s61-time5','s61-pic5','s61-time6','s61-pic6','s61-note'];
+  if(ids.some(id=>!String(document.getElementById(id).value).trim()))return toast('Lengkapi semua tanggal, penanggung jawab, dan alasannya.');
+  ids.forEach(id=>data.inputs[id]=document.getElementById(id).value);saveData();goLesson(62)
+}
+function saveAndNextOptional(id,next){const el=document.getElementById(id);if(el)data.inputs[id]=el.value;saveData();goLesson(next)}
+function selectedLeafNames(){const map=[['s55-leaf1','Daun jati'],['s55-leaf2','Daun ketapang'],['s55-leaf3','Daun sirih'],['s55-leaf4','Daun jarak'],['s55-leaf5','Daun lain']];return map.filter(([id])=>!!data.inputs[id]).map(x=>x[1])}
+function buildBlueprint(){
+  document.getElementById('bp-leaves').textContent=selectedLeafNames().join(', ')||'-';
+  document.getElementById('bp-leafreason').textContent=data.inputs['s55-reason']||'-';
+  const pat=(Array.isArray(data.inputs.s56Pattern)?data.inputs.s56Pattern:[]).filter(Boolean).join(' ');document.getElementById('bp-pattern').textContent=pat||'-';
+  const roles=['s60-r1','s60-r2','s60-r3','s60-r4','s60-r5','s60-r6'].map(id=>data.inputs[id]).filter(Boolean);document.getElementById('bp-roles').textContent=roles.join(', ')||'-';
+  const strategies=['s63-s1','s63-s2','s63-s3','s63-s4','s63-s5'].map(id=>data.inputs[id]).filter(Boolean);document.getElementById('bp-strategy').textContent=strategies.slice(0,2).join(' • ')||'-';
+}
+function finalCheckState(){return [
+  ['s65-i1',['s51-t1','s51-t2','s51-t3','s51-t4'].filter(id=>data.inputs[id]).length>=3],
+  ['s65-i2',selectedLeafNames().length>=2&&!!data.inputs['s55-reason']],
+  ['s65-i3',Array.isArray(data.inputs.s56Pattern)&&data.inputs.s56Pattern.filter(Boolean).length>=3&&!!data.inputs['s56-reason']],
+  ['s65-i4',!!data.inputs['s58-answer']&&!!data.scores.s59],
+  ['s65-i5',['s60-r1','s60-r2','s60-r3','s60-r4','s60-r5','s60-r6','s61-time1','s61-pic1','s61-time2','s61-pic2','s61-time3','s61-pic3','s61-time4','s61-pic4','s61-time5','s61-pic5','s61-time6','s61-pic6'].every(id=>!!data.inputs[id])],
+  ['s65-i6',['s62-k1','s62-k2','s62-k3','s62-k4','s62-k5','s63-s1','s63-s2','s63-s3','s63-s4','s63-s5'].every(id=>!!data.inputs[id])]
+]}
+function updateFinalCheck(){const states=finalCheckState();states.forEach(([id,ok])=>{const el=document.getElementById(id);if(el)el.textContent=ok?'✅':'⏳'});const ok=states.every(x=>x[1]),fb=document.getElementById('s65-feedback');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Blueprint lengkap. Kelompokmu siap masuk ke Pertemuan 4.':'💡 Masih ada bagian rancangan yang belum lengkap. Gunakan tombol kembali untuk memperbaikinya.';return ok}
+
+
+/* Pertemuan 4 helpers */
+function saveCheckAndNext(id,next,msg){const el=document.getElementById(id);if(!el||!el.checked)return toast(msg||'Centang terlebih dahulu.');data.inputs[id]=true;saveData();goLesson(next)}
+function saveChecksAndNext(ids,next,msg){if(ids.some(id=>!document.getElementById(id).checked))return toast(msg||'Lengkapi semua checklist.');ids.forEach(id=>data.inputs[id]=true);saveData();goLesson(next)}
+function populateMeeting4Blueprint(){
+  const leaves=document.getElementById('m4-bp-leaves'),pattern=document.getElementById('m4-bp-pattern'),roles=document.getElementById('m4-bp-roles'),strategy=document.getElementById('m4-bp-strategy');
+  if(leaves)leaves.textContent=selectedLeafNames().join(', ')||'-';
+  const pat=(Array.isArray(data.inputs.s56Pattern)?data.inputs.s56Pattern:[]).filter(Boolean).join(' ');if(pattern)pattern.textContent=pat||'-';
+  const rs=['s60-r1','s60-r2','s60-r3','s60-r4','s60-r5','s60-r6'].map(id=>data.inputs[id]).filter(Boolean);if(roles)roles.textContent=rs.join(', ')||'-';
+  const st=['s63-s1','s63-s2','s63-s3','s63-s4','s63-s5'].map(id=>data.inputs[id]).filter(Boolean);if(strategy)strategy.textContent=st.slice(0,2).join(' • ')||'-';
+}
+function checkS69(){const sels=[...document.querySelectorAll('#s69-grid select')];if(sels.some(s=>!s.value))return toast('Lengkapi semua klasifikasi.');const ok=sels.every(s=>s.value===s.dataset.answer),fb=document.getElementById('s69-feedback');fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?'✅ Tepat. Padat, cair, dan gas dapat ditemukan dalam konteks proses ecoprint.':'💡 Cek lagi sifat padat, cair, dan gas.';document.getElementById('s69-next').disabled=!ok;if(ok){sels.forEach(s=>data.inputs[s.id]=s.value);data.scores.s69=1;saveData()}}
+function populateMeeting4Pattern(){const pat=(Array.isArray(data.inputs.s56Pattern)?data.inputs.s56Pattern:[]).filter(Boolean).join(' ');const el=document.getElementById('s70-pattern');if(el)el.textContent=pat||'🌿 🍃 🌸'}
+function checkSimpleRadio(name,correct,fbId,nextId,okText,badText){const r=document.querySelector(`input[name="${name}"]:checked`);if(!r)return toast('Pilih jawaban terlebih dahulu.');const ok=r.value===correct,fb=document.getElementById(fbId);fb.className='feedback show '+(ok?'ok':'bad');fb.textContent=ok?okText:badText;document.getElementById(nextId).disabled=!ok;if(ok){data.inputs[name]=r.value;data.scores[name]=1;saveData()}}
+function checkS72(){checkSimpleRadio('s72','b','s72-feedback','s72-next','✅ Benar. Bentuk berubah tanpa menghasilkan zat baru, jadi termasuk perubahan fisika.','💡 Fokus pada ada atau tidaknya zat baru.')}
+function saveS74(){if(!document.getElementById('s74-teacher').checked)return toast('Pastikan pengawasan guru sudah dikonfirmasi.');if(!document.getElementById('s74-time').value.trim())return toast('Isi waktu mulai pengamatan.');data.inputs['s74-teacher']=true;data.inputs['s74-time']=document.getElementById('s74-time').value;saveData();goLesson(75)}
+function checkS75(){checkSimpleRadio('s75','b','s75-feedback','s75-next','✅ Benar. Cair → gas disebut menguap.','💡 Air cair yang menerima energi panas dapat berubah menjadi gas.')}
+function checkS77(){checkSimpleRadio('s77','b','s77-feedback','s77-next','✅ Tepat. Gas → cair disebut mengembun.','💡 Tetesan berasal dari uap air yang berubah kembali menjadi cair.')}
+function checkS79(){checkSimpleRadio('s79','b','s79-feedback','s79-next','✅ Tepat. Model partikel membantu menjelaskan perpindahan, tetapi proses ecoprint juga dipengaruhi kontak, panas, tekanan, dan interaksi bahan.','💡 Jangan menjelaskan perpindahan warna dengan satu faktor saja.')}
+let meeting4PhotoURL='';
+function previewM4Photo(input){const f=input.files&&input.files[0];if(!f)return;meeting4PhotoURL=URL.createObjectURL(f);const img=document.getElementById('s81-preview');img.src=meeting4PhotoURL;img.style.display='block';data.inputs['s81-photo-name']=f.name;saveData()}
+function saveScreen81(){if(!document.getElementById('s81-note').value.trim())return toast('Tuliskan kesan pertama terhadap hasil.');if(!document.getElementById('s81-photo').files.length&&!data.inputs['s81-photo-name'])return toast('Ambil atau pilih foto hasil totebag.');data.inputs['s81-note']=document.getElementById('s81-note').value;saveData();goLesson(82)}
+function populateS82(){const pat=(Array.isArray(data.inputs.s56Pattern)?data.inputs.s56Pattern:[]).filter(Boolean).join(' ');const el=document.getElementById('s82-blueprint');if(el)el.textContent=pat||selectedLeafNames().join(', ')||'-'}
+function saveRatingScreen(name,noteId,next){const r=document.querySelector(`input[name="${name}"]:checked`),note=document.getElementById(noteId);if(!r)return toast('Pilih skor 1–5.');if(!note.value.trim())return toast('Tuliskan alasan/catatan penilaian.');data.inputs[name]=r.value;data.inputs[noteId]=note.value;saveData();goLesson(next)}
+function populateS87(){const el=document.getElementById('s87-leaves');if(el)el.value=selectedLeafNames().join(', ')||'-'}
+function savePresentationPlan(){const ids=['s89-a','s89-b','s89-c','s89-d','s89-e'];if(ids.some(id=>!document.getElementById(id).checked))return toast('Lengkapi semua komponen presentasi.');if(!document.getElementById('s89-opening').value.trim())return toast('Tulis kalimat pembuka presentasi.');ids.forEach(id=>data.inputs[id]=true);data.inputs['s89-opening']=document.getElementById('s89-opening').value;saveData();goLesson(90)}
+function saveScreen90(){if(!document.getElementById('s90-done').checked)return toast('Centang setelah kelompok selesai presentasi.');if(!document.getElementById('s90-feedback').value.trim())return toast('Tuliskan masukan penting yang diterima.');data.inputs['s90-done']=true;data.inputs['s90-feedback']=document.getElementById('s90-feedback').value;saveData();goLesson(91)}
+function saveScreen92(){const keeps=['s92-k1','s92-k2','s92-k3'].filter(id=>document.getElementById(id).checked),imps=['s92-i1','s92-i2','s92-i3'].filter(id=>document.getElementById(id).checked);if(!keeps.length||!imps.length)return toast('Pilih minimal satu Keep dan satu Improve.');if(!document.getElementById('s92-plan').value.trim())return toast('Tuliskan rencana perbaikan.');[...keeps,...imps].forEach(id=>data.inputs[id]=true);data.inputs['s92-plan']=document.getElementById('s92-plan').value;saveData();goLesson(93)}
+function finishMeeting4(){if(!document.getElementById('s93-final').value.trim())return toast('Tuliskan satu kalimat refleksi akhir.');data.inputs['s93-final']=document.getElementById('s93-final').value;data.progress.meeting1Done=true;data.progress.meeting2Done=true;data.progress.meeting3Done=true;data.progress.meeting4Done=true;data.progress.maxLesson=93;saveData();openPopup('finish4-popup')}
+
+function finishMeeting3(){
+  captureInputs(65);if(!updateFinalCheck())return toast('Lengkapi semua komponen blueprint terlebih dahulu.');data.progress.meeting1Done=true;data.progress.meeting2Done=true;data.progress.meeting3Done=true;data.progress.maxLesson=Math.max(data.progress.maxLesson,65);saveData();openPopup('finish3-popup')
+}
+function finishMeeting2(){data.progress.meeting1Done=true;data.progress.meeting2Done=true;data.progress.maxLesson=Math.max(data.progress.maxLesson,47);saveData();openPopup('finish2-popup')}
+function finishMeeting1(){
+  const ids=['role-observer','role-note','role-doc','role-time'];if(!ids.some(id=>document.getElementById(id).checked))return toast('Pilih minimal satu peran kelompok.');ids.forEach(id=>data.inputs[id]=document.getElementById(id).checked);data.progress.meeting1Done=true;data.progress.maxLesson=20;saveData();openPopup('finish-popup');
+}
+function openPopup(id){document.getElementById(id).classList.add('show')}
+function closePopup(id){document.getElementById(id).classList.remove('show')}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.opacity=1;setTimeout(()=>el.style.opacity=0,2100)}
+function resetAll(){if(!confirm('Hapus semua data dan progres?'))return;localStorage.removeItem('smlEcoprint93');location.reload()}
+document.addEventListener('DOMContentLoaded',()=>{loadData();if(data.student.nama){document.getElementById('student-name').value=data.student.nama;document.getElementById('student-class').value=data.student.kelas;document.getElementById('student-group').value=data.student.kelompok}showAux('splash')});
+</script>
+</body>
+</html>
